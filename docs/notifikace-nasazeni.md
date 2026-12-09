@@ -7,6 +7,7 @@ Stav: kód je v betě (commit „v22.51“). **Nic neběží, dokud neuděláš 
 2. **⏳ Hodinu před uzávěrkou přihlašování** – jen členům, kteří na událost ještě neodpověděli (hráčka, nebo člen realizačního týmu; čistý manager bez hráčky a člena týmu nic nedostane).
 3. **✋ Nová žádost o přijetí do týmu** (od v22.58) – jen **managerovi**. Žádost čte a vyřizuje jen manager.
 4. **✋ Nová žádost o změnu účasti po uzávěrce** (od v22.58) – **manageru a trenérům** (ne žadateli samotnému, ne asistentovi). Důvod žádosti se do oznámení neposílá. Zvláštní vypínač těchto dvou oznámení není (platí zapnuté oznámení na zařízení); role příjemců jsou v `functions/config.js` (`REQUEST_ROLES`).
+5. **✅ Vyřízení žádosti o změnu účasti** (od v22.60) – jen **žadateli**: schváleno / zamítnuto, událost; odpověď trenéra v oznámení není.
 
 ## Pojistky proti nákladům a chybám
 - Hlavní vypínač `settings/notif.on` – výchozí stav VYPNUTO; funkce při vypnutí nic nečtou ani neposílají (jediné čtení je vypínač).

@@ -14,7 +14,7 @@
 
 // ===== Importy =====
 import {LIMITS, REQUEST_ROLES} from "./config.js";
-import {answeredSet, attIsNew, attReqText, burstAction, changeRecipients, changeText, dayKey, deadlineRecipients, deadlineText, deadlineTtl, hourKey, inWindow, isCancelled, joinIsNew,
+import {answeredSet, attDecided, attDecisionText, attIsNew, attReqText, memberDevices, burstAction, changeRecipients, changeText, dayKey, deadlineRecipients, deadlineText, deadlineTtl, hourKey, inWindow, isCancelled, joinIsNew,
   joinText, pragueParts, requestRecipients, summaryText, detectChange, usableDevices, dayAdd} from "./logic.js";
 
 // ===== Změna události =====
@@ -110,6 +110,21 @@ export async function handleAttRequest(ctx, {id, doc}) {
     const [who, ev] = await Promise.all([ctx.store.memberName(doc.mid), ctx.store.eventOf(doc.eid)]);
     return attReqText(doc, who, ev && ev.data, !!ev && ev.coll === "matches", id);
   }});
+}
+
+// Vyřízení žádosti o změnu účasti (requests/{id}: open → ok / no): oznámení žadateli na jeho zařízení. Jiné změny skončí hned bez čtení.
+export async function handleAttDecision(ctx, {id, before, after, eventId}) {
+  if (!attDecided(before, after)) return {r: "none"};
+  if (!(await ctx.store.settings()).on) return {r: "off"};
+  if (!(await ctx.store.claim("d_" + eventId))) return {r: "dup"};
+  const to = memberDevices(usableDevices(await ctx.store.devicesOfMember(after.mid)), after.mid);
+  if (!to.length) return {r: "nodevices"};
+  const granted = await ctx.store.reserve(dayKey(ctx.now()), to.length, LIMITS.DAY_CAP), list = to.slice(0, granted);
+  if (!list.length) { ctx.log.warn("Denní strop notifikací je vyčerpaný, oznámení o vyřízení žádosti (" + id + ") se neposílá"); return {r: "capped", sent: 0}; }
+  const ev = await ctx.store.eventOf(after.eid);
+  const res = await ctx.push.send(list, attDecisionText(after, ev && ev.data, !!ev && ev.coll === "matches", id), {ttl: LIMITS.TTL_REQUEST_S});
+  if (res.bad.length) await ctx.store.dropDevices(res.bad);
+  return {r: "sent", sent: res.sent, capped: to.length - list.length, dropped: res.bad.length};
 }
 
 // ===== Úklid =====

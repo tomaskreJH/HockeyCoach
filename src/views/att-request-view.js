@@ -44,6 +44,15 @@ export function attReqBanner() {
   const list = rs.map(r => `<button class="s w" data-aqo="${esc(r.id)}" style="margin-top:6px;text-align:left">${whoH(r.mid)} · ${evLine(evOf(r.eid))} → <b>${esc(WANT[r.want] || r.want)}</b>${r.abs ? " 🏖" : ""}</button>`).join("");
   return `<div class="cd" style="border-color:var(--wa)"><b style="color:var(--wa)">✋ ${rs.length} ${reqWord(rs.length)} o změnu účasti</b>${list}</div>`;
 }
+// Upozornění členu na Domů: žádost o změnu účasti, kterou trenér v posledních 3 dnech schválil nebo zamítl (stav je i v detailu události)
+export function attReqNotice(mid, now) {
+  if (!mid || HK.can("sport")) return "";
+  const t = (now || Date.now()) - 3 * 864e5;
+  const rs = S.rq.filter(r => r.kind === "att" && r.mid === mid && (r.st === "ok" || r.st === "no") && Date.parse(r.doneAt || "") >= t).sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt)));
+  if (!rs.length) return "";
+  const list = rs.map(r => `<div style="margin-top:6px">${r.st === "ok" ? "✅ schváleno" : "✕ zamítnuto"} · ${evLine(evOf(r.eid))} → <b>${esc(WANT[r.want] || r.want)}</b>${r.reply ? `<div class="mu">„${esc(r.reply)}“</div>` : ""}</div>`).join("");
+  return `<div class="cd" style="border-color:${rs.some(r => r.st === "no") ? "var(--no)" : "var(--ok)"}"><b>✋ Vyřízená žádost o změnu účasti</b>${list}</div>`;
+}
 // Okno vyřízení (S.aqo); bez otevřené žádosti prázdné
 export function attReqModal() {
   if (!S.aqo || !HK.can("sport")) return "";

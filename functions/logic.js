@@ -123,6 +123,9 @@ export const joinIsNew = (before, after) => !!after && after.st === "open" && !(
 // id události a člena musí být obyčejná id dokumentů (písmena, číslice, _ a -): pravidla databáze u žádosti hlídají jen typ řetězce a id z klienta se použije jako cesta
 const DOC_ID = /^[\w-]{1,100}$/;
 export const attIsNew = doc => !!doc && doc.kind === "att" && doc.st === "open" && DOC_ID.test(String(doc.eid || "")) && DOC_ID.test(String(doc.mid || ""));
+// Vyřízení žádosti o změnu účasti (open → ok / no): oznámení žadateli (v22.60)
+export const attDecided = (before, after) => !!before && !!after && before.kind === "att" && before.st === "open" && (after.st === "ok" || after.st === "no") && after.kind === "att"
+  && DOC_ID.test(String(after.eid || "")) && DOC_ID.test(String(after.mid || ""));
 const WANT_TXT = {yes: "✅ Jdu", no: "❌ Nejdu", maybe: "❓ Nejsem jistý"};
 const KIND_TXT = {hracka: "hráčka", staff: "realizační tým"};
 // Oznámení o žádosti o přijetí: kdo žádá a kde ji manager vyřídí. Poznámku žadatele do oznámení nedávám (je na zamčené obrazovce).
@@ -138,6 +141,14 @@ export function attReqText(req, who, ev, isMatch, id) {
   const name = ev ? titleOf(ev, isMatch) + " " + when(ev) : "událost";
   return {title: "✋ Žádost o změnu účasti", body: (who || "Člen týmu") + " žádá po uzávěrce o změnu na " + want + " · " + name.trim() + ". Vyřídíš ji v Událostech. Do vyřízení platí dosavadní odpověď.", tag: "req_" + id};
 }
+// Oznámení žadateli o vyřízení: schváleno / zamítnuto a u které události. Odpověď trenéra (může být osobní) se neposílá, je v aplikaci.
+export function attDecisionText(req, ev, isMatch, id) {
+  const ok = req.st === "ok", want = WANT_TXT[req.want] || "jinou odpověď";
+  const name = (ev ? titleOf(ev, isMatch) + " " + when(ev) : "událost").trim();
+  return {title: ok ? "✅ Změna účasti schválena" : "❌ Změna účasti zamítnuta", body: ok ? "Tvoje žádost o " + want + " · " + name + " byla schválena. Docházka je změněná." : "Tvoje žádost o " + want + " · " + name + " byla zamítnuta, platí dosavadní odpověď. Odpověď trenéra najdeš v aplikaci.", tag: "reqd_" + id};
+}
+// Zařízení člena mid (hráčka: pid, člen týmu: tid)
+export const memberDevices = (devs, mid) => (devs || []).filter(d => d && mid && (d.pid === mid || d.tid === mid));
 // Zařízení účtů s danou rolí (emails = e-maily členů s rolí), bez zařízení žadatele samotného (skip = jeho e-mail malými písmeny)
 export const requestRecipients = (devs, emails, skip) => {
   const set = new Set((emails || []).map(e => String(e).toLowerCase()));

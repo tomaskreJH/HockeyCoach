@@ -34,6 +34,11 @@ export function adminStore(db) {
       for (let i = 0; i < emails.length; i += 30) out.push(...(await db.collection("devices").where("email", "in", emails.slice(i, i + 30)).get()).docs.map(devOf));
       return out;
     },
+    // Zařízení jednoho člena (hráčka: pid, člen týmu: tid)
+    async devicesOfMember(mid) {
+      const [a, b] = await Promise.all([db.collection("devices").where("pid", "==", mid).get(), db.collection("devices").where("tid", "==", mid).get()]);
+      return [...a.docs, ...b.docs].map(devOf);
+    },
     // Jméno hráčky nebo člena týmu podle id (mid žádosti); neexistuje-li, prázdný řetězec
     async memberName(mid) {
       const [p, t] = await db.getAll(db.collection("players").doc(mid), db.collection("staff").doc(mid));

@@ -2,6 +2,19 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.60 (9. 12. 2026) – 🔔 Žadatelka se dozví, jak žádost o změnu účasti dopadla + pruh žádostí na Domů
+> **Nasazení – kanál 🧪 BETA a `main` (zadání uživatele 9. 12. 2026):** commit „v22.60“. firestore.rules beze změny (publikovat **ne**), data beze změny. **Cloud Functions nasadit ručně** (přibyla `notifyAttDecision`; nasadit je třeba i funkce z v22.58, pokud ještě neběží): `firebase deploy --only functions --project hockeycoach-bb2f3`, postup v `docs/notifikace-nasazeni.md`. Cache `hokej-v168`. 🔒 Vyžadovat verzi: ne.
+
+**Přidáno** (zadání uživatele 9. 12. 2026: trenér se o žádosti musí dozvědět sám a žadatelka musí vidět schválení / zamítnutí)
+- 🔔 **Oznámení o vyřízení**: když manager, trenér nebo asistent žádost o změnu účasti schválí nebo zamítne, přijde oznámení **žadateli** na jeho zařízení („✅ Změna účasti schválena“ / „❌ … zamítnuta“, událost, odpověď). Odpověď trenéra se do oznámení neposílá (je v aplikaci). Nová funkce `notifyAttDecision` (`functions/index.js`), logika `attDecided`, `attDecisionText`, `memberDevices` (`functions/logic.js`), jádro `handleAttDecision` (`functions/core.js`), čtení `devicesOfMember` (`functions/store.js`). Stejné pojistky jako ostatní oznámení (vypínač a STOP, jedno oznámení na vyřízení, denní strop).
+- 🏠 **Domů – pruh ✋ otevřených žádostí** pro managera, trenéra a asistenta (dosud jen v Událostech) včetně okna vyřízení.
+- 🏠 **Domů – upozornění žadatelce**: žádost schválená nebo zamítnutá v posledních 3 dnech i s odpovědí trenéra (`attReqNotice`); stav je dál i v detailu události.
+- Nápověda: nová položka ✋ Vyřízení žádosti o změnu účasti.
+
+**Poznámka k oznámení o nové žádosti:** to existuje od v22.58, ale odchází jen po ručním nasazení Cloud Functions a se zapnutými notifikacemi na zařízení příjemce.
+
+**Beze změny:** pravidla databáze, tvar dokumentů, pokladna, živý zápis, trénink, statistiky.
+
 ## v22.59.1 (9. 12. 2026) – 🔓 Oprava: hráčka s výjimkou se nemohla přihlásit
 > **Nasazení – kanál 🧪 BETA:** commit „v22.59.1“ do větve **`beta`**. firestore.rules beze změny (publikovat **ne**), data beze změny, Cloud Functions beze změny. Cache `hokej-beta-v167`. 🔒 Vyžadovat verzi: ne.
 

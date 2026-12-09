@@ -23,6 +23,7 @@ import {absCardHtml, absModal, bindAbs} from "./absence-view.js";
 import {cdHtml} from "./countdown-tick.js";
 import {activePl, allEvents, answer, atMap, bindSheet, cardHtml, CSS as EV_CSS, isPl, sheetHtml, shortDay} from "./event-core.js";
 import {lineupTag} from "./lineup-card.js";
+import {attReqBanner, attReqModal, attReqNotice, bindAttReqAdmin} from "./att-request-view.js";
 import {joinBanner, openJoinWindow} from "./join-view.js";
 import {bindCmsg, cmsgCard} from "./coach-msg-view.js";
 import {liveWatchView, watchable} from "./live-watch.js";
@@ -176,9 +177,10 @@ export function homeView(a) {
   const team = !HK.can("money") ? "" : HK.money.ok() ? teamHtml(teamPay(S.ch, S.rq, now), flowOf()) : teamLiteHtml(teamPayLite(S.dt, S.rq, now));
   // ❔ Chybí odpověď jen pro sport (manager, trenér, asistent) – nejbližší událost s otevřeným přihlašováním
   const ne = HK.can("sport") ? nearestOpen(week) : null, M = ne ? {e: ne, miss: missingAnswers(S.pl, S.at, ne.id)} : null;
-  a.innerHTML = EV_CSS + CSS + `<div id="evw"><div id="hmw">${payHtml(mp)}${joinBanner()}${S.evErr ? `<div class="cd mu">⚠️ Události se nenačetly (${esc(S.evErr)}).</div>` : ""}${liveHtml(L)}${M ? missHtml(M.e, M.miss) : ""}${nextCard}${weekHtml(cards, S.evp ? unanswered(week) : 0)}${absCardHtml()}${team}${cmsgCard()}</div></div>${sheetHtml()}${absModal()}`;
+  a.innerHTML = EV_CSS + CSS + `<div id="evw"><div id="hmw">${payHtml(mp)}${joinBanner()}${attReqBanner()}${attReqNotice(S.evp)}${S.evErr ? `<div class="cd mu">⚠️ Události se nenačetly (${esc(S.evErr)}).</div>` : ""}${liveHtml(L)}${M ? missHtml(M.e, M.miss) : ""}${nextCard}${weekHtml(cards, S.evp ? unanswered(week) : 0)}${absCardHtml()}${team}${cmsgCard()}</div></div>${sheetHtml()}${absModal()}${attReqModal()}`;
   bind(a, L, M);
   bindAbs(a);
+  bindAttReqAdmin(a);
   bindMoneyWait(a);
   bindCmsg(a);
   fitMottos(a);                                                        // nálepky mott do dvou řádků (po vykreslení, kdy jsou známé šířky)
