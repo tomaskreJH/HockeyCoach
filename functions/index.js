@@ -1,6 +1,7 @@
-// Vstup Cloud Functions HockeyCoach – push notifikace. Pět funkcí:
+// Vstup Cloud Functions HockeyCoach – push notifikace. Šest funkcí:
 //   notifyEventChange / notifyMatchChange – spustí se při změně dokumentu události / zápasu; oznámí zrušení, obnovení a změnu času přihlášeným,
 //   notifyJoinRequest / notifyAttRequest – nová žádost o přijetí do týmu (manager) a žádost o změnu účasti po uzávěrce (manager a trenéři),
+//   notifyAttDecision – vyřízení žádosti o změnu účasti (schváleno / zamítnuto): oznámení žadateli,
 //   notifyDeadlines – každých 15 minut zkontroluje uzávěrky přihlášení a hodinu předem upozorní ty, kdo ještě neodpověděli (v noci i úklid pushLog).
 // Vše je za hlavním vypínačem settings/notif.on (výchozí stav = VYPNUTO; zapíná a STOPuje se v aplikaci ⚙️ → 🔔 Notifikace).
 // Funkce nic nezapisují do events, matches, attendance, requests ani joinreq, takže se nemohou spustit navzájem ve smyčce; chyby se jen zalogují (bez opakování).
@@ -15,7 +16,7 @@ import {setGlobalOptions} from "firebase-functions/v2";
 import {onDocumentCreated, onDocumentUpdated, onDocumentWritten} from "firebase-functions/v2/firestore";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {REGION, SCHEDULE, TZ} from "./config.js";
-import {handleAttRequest, handleChange, handleJoinRequest, runCleanup, runDeadlines} from "./core.js";
+import {handleAttDecision, handleAttRequest, handleChange, handleJoinRequest, runCleanup, runDeadlines} from "./core.js";
 import {isCleanupTime} from "./logic.js";
 import {adminPush, adminStore} from "./store.js";
 
@@ -52,6 +53,15 @@ export const notifyAttRequest = onDocumentCreated("requests/{id}", async event =
     const res = await handleAttRequest(ctx(), {id: event.params.id, doc});
     if (res.r !== "none") logger.info("žádost o změnu účasti", res);
   } catch (e) { logger.error("Oznámení žádosti o změnu účasti selhalo", e); }
+});
+
+// Vyřízení žádosti o změnu účasti (schváleno / zamítnuto): oznámení žadateli. Jen změna open → ok / no; vše ostatní skončí hned bez čtení.
+export const notifyAttDecision = onDocumentUpdated("requests/{id}", async event => {
+  try {
+    const d = event.data, before = d && d.before && d.before.data(), after = d && d.after && d.after.data();
+    const res = await handleAttDecision(ctx(), {id: event.params.id, before, after, eventId: event.id});
+    if (res.r !== "none") logger.info("vyřízení žádosti o změnu účasti", res);
+  } catch (e) { logger.error("Oznámení o vyřízení žádosti selhalo", e); }
 });
 
 // Plánovač: uzávěrky přihlášení + v noci úklid starých záznamů

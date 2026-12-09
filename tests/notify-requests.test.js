@@ -5,8 +5,8 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {LIMITS, REQUEST_ROLES} from "../functions/config.js";
-import {handleAttRequest, handleJoinRequest} from "../functions/core.js";
-import {attIsNew, attReqText, joinIsNew, joinText, requestRecipients} from "../functions/logic.js";
+import {handleAttDecision, handleAttRequest, handleJoinRequest} from "../functions/core.js";
+import {attDecided, attDecisionText, attIsNew, attReqText, joinIsNew, joinText, memberDevices, requestRecipients} from "../functions/logic.js";
 
 // ===== Falešné úložiště =====
 const NOW = Date.UTC(2026, 10, 12, 15, 30);
@@ -26,6 +26,7 @@ function make(o = {}) {
     settings: async () => { rd("settings"); return {on: o.on !== false}; },
     claim: async k => { rd("claim"); if (claims.has(k)) return false; claims.add(k); return true; },
     staffEmails: async roles => { rd("staffEmails"); calls.roles = roles; return Object.keys(ROLE).filter(e => roles.includes(ROLE[e])); },
+    devicesOfMember: async mid => { rd("devicesOfMember"); return (o.devs || DEVS).filter(d => d.pid === mid || d.tid === mid); },
     devicesOf: async emails => { rd("devicesOf"); return (o.devs || DEVS).filter(d => emails.includes(d.email)); },
     memberName: async mid => { rd("memberName"); return mid === "p1" ? "Anna" : ""; },
     eventOf: async eid => { rd("eventOf"); return eid === "e1" ? {coll: "events", data: {title: "Trénink", date: "2026-11-16", time: "17:00"}} : eid === "m1" ? {coll: "matches", data: {opp: "Lvice", date: "2026-11-21", time: "10:00"}} : null; },
@@ -186,4 +187,40 @@ test("jméno a text se čtou až po nalezení příjemců (bez zařízení žád
   const m = make({devs: []});
   assert.equal((await handleAttRequest(m.ctx, {id: "r8", doc: ATT})).r, "nodevices");
   assert.ok(!m.calls.reads.includes("memberName") && !m.calls.reads.includes("eventOf"));
+});
+
+// ===== Vyřízení žádosti o změnu účasti (v22.60) =====
+const DONE = {...ATT, st: "ok", reply: "OK, napíšu ti osobně", doneBy: "trener@x.cz", doneAt: "2026-11-12T16:00:00Z"};
+test("attDecided: jen open → ok / no u žádosti o změnu účasti", () => {
+  assert.equal(attDecided(ATT, DONE), true);
+  assert.equal(attDecided(ATT, {...DONE, st: "no"}), true);
+  assert.equal(attDecided(null, DONE), false, "vznik");
+  assert.equal(attDecided(DONE, {...DONE, reply: "jiná"}), false, "úprava vyřízené");
+  assert.equal(attDecided(ATT, {...ATT, reason: "jiný"}), false, "úprava otevřené");
+  assert.equal(attDecided({...ATT, kind: "pay"}, {...DONE, kind: "pay"}), false, "žádost o placení");
+  assert.equal(attDecided(ATT, null), false, "smazání");
+});
+test("attDecisionText: schváleno / zamítnuto, bez odpovědi trenéra", () => {
+  const ok = attDecisionText(DONE, {title: "Trénink", date: "2026-11-16", time: "17:00"}, false, "r1");
+  assert.match(ok.title, /schválena/); assert.match(ok.body, /Nejdu/); assert.doesNotMatch(ok.body, /osobně/);
+  const no = attDecisionText({...DONE, st: "no"}, null, false, "r1");
+  assert.match(no.title, /zamítnuta/); assert.match(no.body, /dosavadní/);
+});
+test("memberDevices: zařízení hráčky (pid) i člena týmu (tid), cizí ne", () => {
+  assert.deepEqual(memberDevices(DEVS, "p1").map(d => d.id), ["d3"]);
+  assert.deepEqual(memberDevices(DEVS, "t1").map(d => d.id), ["d2", "d4"]);
+  assert.deepEqual(memberDevices(DEVS, ""), []);
+});
+test("handleAttDecision: oznámení dostane jen žadatelka, jednou; vypnuto / jiná změna = nic", async () => {
+  const {ctx, calls} = make();
+  assert.equal((await handleAttDecision(ctx, {id: "r1", before: ATT, after: DONE, eventId: "ev1"})).r, "sent");
+  assert.deepEqual(calls.sent[0].ids, ["d3"]);
+  assert.equal((await handleAttDecision(ctx, {id: "r1", before: ATT, after: DONE, eventId: "ev1"})).r, "dup");
+  const m = make();
+  assert.equal((await handleAttDecision(m.ctx, {id: "r1", before: DONE, after: {...DONE, reply: "x"}, eventId: "ev2"})).r, "none");
+  assert.deepEqual(m.calls.reads, [], "jiná změna bez čtení");
+  const off = make({on: false});
+  assert.equal((await handleAttDecision(off.ctx, {id: "r1", before: ATT, after: DONE, eventId: "ev3"})).r, "off");
+  const nd = make({devs: []});
+  assert.equal((await handleAttDecision(nd.ctx, {id: "r1", before: ATT, after: DONE, eventId: "ev4"})).r, "nodevices");
 });

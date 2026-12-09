@@ -554,3 +554,8 @@ Předpoklad: aspoň jeden budoucí trénink má plán s cvičeními (popis, obr�
 1. Hráčce s předpisem po splatnosti dej výjimku (Team → 💰 Platby → 🔓 Výjimky).
 2. Jako ona klepni ✅ Jdu na kartě v 🏠 Domů i v detailu události – přihlásí se.
 3. Hráčka bez výjimky zůstává blokovaná (hláška o neuhrazeném předpisu).
+
+## 62. v22.60 – 🔔 vyřízení žádosti o změnu účasti
+1. Nasaď Cloud Functions (`docs/notifikace-nasazeni.md`), na telefonech manažera, trenéra i hráčky zapni ⚙️ → 🔔.
+2. Jako hráčka podej po uzávěrce žádost o změnu účasti → manager a trenér dostanou oznámení; na Domů vidí pruh ✋.
+3. Schval jednu a zamítni druhou → hráčka dostane oznámení a na Domů kartu „Vyřízená žádost“ (3 dny) s odpovědí.
