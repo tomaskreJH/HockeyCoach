@@ -138,6 +138,11 @@ test("blokace Jdu: za jiného člena podle souhrnu debtors (kustod nevidí cizí
   assert.equal(memberBlocked([], dt, "x", now), false, "bez dokumentu");
   assert.equal(memberBlocked([{mid: "x", amt: 100, paid: 0, due: "2026-10-01"}], [], "x", now), true, "vlastní předpis v zařízení");
   assert.equal(memberBlocked(null, null, "x", now), false);
+  // v22.59.1: vlastní přihlášení řídí vlastní předpisy; zastaralý souhrn s ⛓ hráčku s výjimkou neblokuje
+  const own = [{mid: "a", amt: 100, paid: 0, due: "2026-10-01", exc: true}];
+  assert.equal(memberBlocked(own, dt, "a", now, true), false, "zastaralý souhrn nesmí přebít výjimku");
+  assert.equal(memberBlocked(own, dt, "a", now, false), true, "za jiného člena rozhoduje souhrn");
+  assert.equal(memberBlocked([{mid: "a", amt: 100, paid: 0, due: "2026-10-01"}], [], "a", now, true), true, "vlastní dluh bez výjimky blokuje");
 });
 
 // ===== Záloha a obnova =====

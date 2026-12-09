@@ -529,3 +529,28 @@ Bez změny databáze a pravidel.
 1. Běh „Nasazení (stabilní + beta)“ v Actions je zelený.
 2. Beta se otevře, ⚙️ ukáže v22.57.2, Domů a přihlášení fungují jako dřív (aplikace beze změny).
 3. Nález: něco z aplikace se změnilo?
+
+## 59. v22.58 (beta) – 🔔 Oznámení o nových žádostech a 💬 motta v ⚙️
+Předpoklad: funkce nasazené (`docs/notifikace-nasazeni.md`, krok 4), notifikace týmu zapnuté a zapnuté na zařízení managera i trenéra (⚙️ → 🔔).
+1. **Motta:** manager otevře ⚙️ → 💬 Motta a pokřiky: je tam pole pro vlastní motto (je-li účet propojený) a dole 🙈 Moderace týmu s motty; „Přidat člena“ v 👥 Tým a členové má dál svůj výběr člena realizačního týmu.
+2. **Žádost o přijetí:** z cizího Google účtu podat ✋ žádost o přijetí → na telefon managera přijde „Nová žádost o přijetí do týmu“ s přezdívkou; trenér nic nedostane. Po přijetí nebo zamítnutí žádné další oznámení nepřijde.
+3. **Změna účasti po uzávěrce:** hráčka po uzávěrce události podá ✋ žádost o změnu účasti → manager i trenér dostanou oznámení se jménem, novou odpovědí a událostí; hráčka své oznámení nedostane. Důvod v oznámení není.
+4. Trenér podá žádost sám za sebe → dostane ji manager a ostatní trenéři, on ne.
+5. ⛔ STOP: po zastavení žádné oznámení o žádosti nepřijde.
+6. Žádost o změnu placení (pokladna) oznámení nespouští.
+7. Nález: je text oznámení srozumitelný (co se děje, co udělat)? Chce i asistent oznámení? Je jich moc?
+
+## 60. v22.59 (beta) – 📚 Cvičení pro hráčky
+Předpoklad: aspoň jeden budoucí trénink má plán s cvičeními (popis, obrázek nebo video v bance); u plánu uloženého před v22.20 klepnout ve 📋 Plánu na 📤 Zpřístupnit hráčkám.
+1. **Hráčka:** Statistiky → nahoře chip **📚 Cvičení** → seznam cvičení z plánů nejbližších 5 tréninků a posledních 5 (nejdřív ta, která jsou „📅 příště“). Klepnutím se cvičení rozbalí: pomůcky, popis, obrázky (klepnutím zvětšit), ▶ video, 📄 PDF.
+2. 🔍 hledání funguje bez diakritiky (název, pomůcky, popis).
+3. **Trenér / asistent / manager** chip 📚 Cvičení ve Statistikách nemá (banku mají v Team → 📚 Cvičení).
+4. Hostující hráčka Statistiky nemá, beze změny.
+5. Zrušený trénink a zápasy se do seznamu nezapočítají.
+6. 📉 Čtení: po otevření chipu přibude nejvýš ~10 čtení plánů (ověřit v ⚙️ → 💾 Data → 📊 Měřič), druhé otevření do 5 min nic nečte.
+7. Nález: chybí cvičení, které je v plánu? Je seznam moc dlouhý? Chce hráčka vidět celou banku (to by vyžadovalo změnu pravidel)?
+
+## 61. v22.59.1 (beta) – 🔓 přihlášení s výjimkou
+1. Hráčce s předpisem po splatnosti dej výjimku (Team → 💰 Platby → 🔓 Výjimky).
+2. Jako ona klepni ✅ Jdu na kartě v 🏠 Domů i v detailu události – přihlásí se.
+3. Hráčka bez výjimky zůstává blokovaná (hláška o neuhrazeném předpisu).
