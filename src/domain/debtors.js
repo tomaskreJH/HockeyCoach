@@ -72,8 +72,10 @@ export function debtorState(doc, now) {
 // ===== Blokace „Jdu“ =====
 // Má člen zablokované přihlášení „Jdu“? Vlastní předpisy v zařízení (ch – hráčka a správce pokladny je vidí) NEBO veřejný souhrn
 // debtors (dt = seznam dokumentů {id, dues}) – manager / trenér / asistent bez práv pokladny cizí předpisy nevidí, souhrn ano. Stejné pravidlo jako debtOf.
-export function memberBlocked(ch, dt, mid, now) {
+// own = člen se hlásí sám za sebe: jeho vlastní předpisy (ch) jsou ověřený zdroj včetně výjimek, zastaralý souhrn debtors ho neblokuje (v22.59.1).
+export function memberBlocked(ch, dt, mid, now, own) {
   if (debtOf(ch, [mid]).blocked) return true;
+  if (own) return false;
   const st = debtorState((dt || []).find(x => x.id === mid), now);
   return !!(st && st.blocked);
 }

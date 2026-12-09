@@ -549,3 +549,8 @@ Předpoklad: aspoň jeden budoucí trénink má plán s cvičeními (popis, obr�
 5. Zrušený trénink a zápasy se do seznamu nezapočítají.
 6. 📉 Čtení: po otevření chipu přibude nejvýš ~10 čtení plánů (ověřit v ⚙️ → 💾 Data → 📊 Měřič), druhé otevření do 5 min nic nečte.
 7. Nález: chybí cvičení, které je v plánu? Je seznam moc dlouhý? Chce hráčka vidět celou banku (to by vyžadovalo změnu pravidel)?
+
+## 61. v22.59.1 (beta) – 🔓 přihlášení s výjimkou
+1. Hráčce s předpisem po splatnosti dej výjimku (Team → 💰 Platby → 🔓 Výjimky).
+2. Jako ona klepni ✅ Jdu na kartě v 🏠 Domů i v detailu události – přihlásí se.
+3. Hráčka bez výjimky zůstává blokovaná (hláška o neuhrazeném předpisu).

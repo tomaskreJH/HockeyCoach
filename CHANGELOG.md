@@ -2,6 +2,16 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.59.1 (9. 12. 2026) – 🔓 Oprava: hráčka s výjimkou se nemohla přihlásit
+> **Nasazení – kanál 🧪 BETA:** commit „v22.59.1“ do větve **`beta`**. firestore.rules beze změny (publikovat **ne**), data beze změny, Cloud Functions beze změny. Cache `hokej-beta-v167`. 🔒 Vyžadovat verzi: ne.
+
+**Opraveno**
+- Přihlášení „Jdu“ za sebe se rozhodovalo i podle veřejného souhrnu dlužníků (`debtors`), který mohl být zastaralý a výjimku neobsahovat – hráčka s výjimkou pak byla dál blokovaná. Nově se hráčka řídí svými vlastními předpisy (`domain/debtors.js` `memberBlocked(..., own)`, volání v `views/event-core.js`). Za jiného člena (trenér, asistent) platí souhrn jako dřív.
+- Test: `tests/privacy.test.js` (zastaralý souhrn vs. výjimka u vlastních předpisů).
+
+**Beze změny:** pravidla databáze, tvar dat, pokladna, výjimky, živý zápis, trénink, statistiky.
+Pokud blokace u někoho trvá: ⚙️ → Přepočítat dlužníky (srovná souhrn s předpisy).
+
 ## v22.59 (17. 11. 2026) – 📚 Hráčky vidí cvičení z plánů tréninků
 > **Nasazení – kanál 🧪 BETA:** commit „v22.59“ do větve **`beta`**. firestore.rules beze změny (publikovat **ne**), data beze změny, Cloud Functions beze změny. Cache `hokej-beta-v166`. 🔒 Vyžadovat verzi: ne. Test: kap. 60.
 
