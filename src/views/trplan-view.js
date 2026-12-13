@@ -7,13 +7,14 @@
 import {CATS, LEVELS} from "../config/skills.js";
 import {isG} from "../core/selectors.js";
 import {S} from "../core/state.js";
-import {clone, esc, toast} from "../core/utils.js";
+import {clone, esc, td, toast} from "../core/utils.js";
 import {HK} from "../data/storage.js";
 import {isNos} from "../domain/attendance.js";
 import {lokState} from "../domain/event-helpers.js";
 import {clock, DF, FW, GK, groupIn, grpLabel, hm2min, isBreak, isFixedLane, isPosBlock, laneOf, laneSeq, laneTags, MODES, myGroup, planBlank, planDetails, planDoc, planDxStale, planGroups, planIssues, planMinutes, planTimes, POS_GRPS, posGroups, posGrp, rotation, seqMinutes, seqTimes, TRPLAN_COLL} from "../domain/training-plan.js";
 import {bindMedia, bindThumbs, mediaHtml, thumbsHtml} from "./drill-media.js";
 import {quickSplit} from "./line-split-view.js";
+import {openRetro} from "./retro-view.js";
 import {render} from "./shell.js";
 import {bindMsCard, msCardHtml} from "./stopwatch-view.js";
 import {bindEvalCard, evalCardHtml} from "./treval-view.js";
@@ -180,9 +181,9 @@ function cardHtml(ctx) {
   let body;
   if (p === undefined) body = '<div class="mu">Načítám plán…</div>';
   else if (S.tpErr && !p) body = `<div class="msg">Plán se nepodařilo načíst (${esc(S.tpErr)}). Manager musí publikovat pravidla databáze ve verzi v21.1.</div>`;
-  else if (!p || !(p.blocks || []).length) body = e ? '<div class="mu" style="margin-bottom:8px">Plán zatím není. Bloky Společně a Stanoviště s cvičeními z 📚 banky, trenéry a skupinami z rozdělení do dresů.</div><button class="p w" id="tpprep" style="min-height:52px">✨ Připravit trénink</button><div class="mu" style="font-size:12px;margin:4px 0 8px">Rozdělí přihlášené do dresů (jako minule, pokud ještě nejsou) a nabídne minulý plán nebo poslední šablonu.</div><button class="s w" id="tpnew">➕ Prázdný plán</button>' + liveImproHtml(eid) : '<div class="mu">Trenér zatím plán nepřipravil.</div>';
+  else if (!p || !(p.blocks || []).length) body = e ? '<div class="mu" style="margin-bottom:8px">Plán zatím není. Bloky Společně a Stanoviště s cvičeními z 📚 banky, trenéry a skupinami z rozdělení do dresů.</div><button class="p w" id="tpprep" style="min-height:52px">✨ Připravit trénink</button><div class="mu" style="font-size:12px;margin:4px 0 8px">Rozdělí přihlášené do dresů (jako minule, pokud ještě nejsou) a nabídne minulý plán nebo poslední šablonu.</div><button class="s w" id="tpnew">➕ Prázdný plán</button>' + liveImproHtml(eid) + (ctx.ev.date <= td() ? '<button class="s w" id="tprt" style="min-height:52px;margin-top:8px">📝 Co jsme dělali – napsat text</button>' : "") : '<div class="mu">Trenér zatím plán nepřipravil.</div>';
   else body = bodyHtml(p, X, D, staff);
-  return CSS + `<div class="cd" id="tpc"><div class="row" style="align-items:center;flex-wrap:nowrap"><h2 style="margin:0;flex:1">📋 Plán tréninku</h2>${e && p && (p.blocks || []).length ? '<button class="s" id="tped" style="flex:none">✏️ Upravit</button>' : ""}</div>${p && (p.blocks || []).length ? liveCardHtml(eid) : ""}${body}${e && p && (p.blocks || []).length && planDxStale(p, D) ? '<div class="msg" style="margin:8px 0">👀 Hráčky zatím nevidí aktuální popis, videa a PDF cvičení (plán uložený dřív nebo cvičení se v bance změnilo).<button class="p w" id="tpshr" style="min-height:48px;margin-top:6px">📤 Zpřístupnit hráčkám</button></div>' : ""}${p && (p.blocks || []).length ? tractCardHtml(eid, p, D, ctx.ev.date) + msCardHtml(eid, p, D) + evalCardHtml(eid, p, D, X.roster) : ""}${p !== undefined ? coverHtml(eid, X) : ""}</div>` + drillSheetHtml(p, X, D);
+  return CSS + `<div class="cd" id="tpc"><div class="row" style="align-items:center;flex-wrap:nowrap"><h2 style="margin:0;flex:1">📋 Plán tréninku</h2>${e && p && (p.blocks || []).length && ctx.ev.date <= td() ? '<button class="s" id="tprt" style="flex:none">📝 Co jsme dělali</button>' : ""}${e && p && (p.blocks || []).length ? '<button class="s" id="tped" style="flex:none">✏️ Upravit</button>' : ""}</div>${p && (p.blocks || []).length ? liveCardHtml(eid) : ""}${body}${e && p && (p.blocks || []).length && planDxStale(p, D) ? '<div class="msg" style="margin:8px 0">👀 Hráčky zatím nevidí aktuální popis, videa a PDF cvičení (plán uložený dřív nebo cvičení se v bance změnilo).<button class="p w" id="tpshr" style="min-height:48px;margin-top:6px">📤 Zpřístupnit hráčkám</button></div>' : ""}${p && (p.blocks || []).length ? tractCardHtml(eid, p, D, ctx.ev.date) + msCardHtml(eid, p, D) + evalCardHtml(eid, p, D, X.roster) : ""}${p !== undefined ? coverHtml(eid, X) : ""}</div>` + drillSheetHtml(p, X, D);
 }
 
 // ===== Eventy =====
@@ -195,6 +196,9 @@ function bindCard(a, ctx) {
   bindMsCard(a, eid, () => ({...derive(ctx), D: drillMap(), plan: S.tp[eid]}));
   if (S.tp[eid]) bindEvalCard(a, eid, () => ({...derive(ctx), D: drillMap(), plan: S.tp[eid]}));
   if (S.tp[eid]) bindTractCard(a, eid, () => S.tp[eid]);
+  // 📝 Co jsme dělali: text činností proběhlého tréninku (s plánem i bez něj)
+  const rt = a.querySelector("#tprt");
+  if (rt) rt.onclick = () => openRetro(eid, !!(S.tp[eid] && (S.tp[eid].blocks || []).length));
   const nw = a.querySelector("#tpnew");
   if (nw) nw.onclick = () => open(planBlank());
   // ✨ Připravit trénink: pětky posledním způsobem (jen nerozdělené přihlášené), pak plán s nabídkou minulého plánu / poslední šablony

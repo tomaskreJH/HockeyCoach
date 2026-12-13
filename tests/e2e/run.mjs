@@ -102,6 +102,33 @@ try {
   await tr.waitForTimeout(1500);
   const t5 = await text(tr);
   ok(!/Odhlásila se po nominaci: [^–]*Anna/.test(t5), "trenér: Anna po ✅ Jdu zpět (není v upozornění)");
+  // ===== 6. Trenér zpětně zapíše textem, co se na včerejším tréninku bez plánu dělalo (v22.63) =====
+  step = "zpětný zápis tréninku";
+  await home(tr);
+  await tap(tr, "[data-t=ev]");
+  await tr.waitForTimeout(600);
+  await tap(tr, "button", "Minulé");
+  await tr.waitForTimeout(600);
+  await tap(tr, "[data-eo][data-ety=\"other\"]", "Trénink");
+  await tr.waitForTimeout(800);
+  ok(/Plán zatím není/.test(await text(tr)), "trenér: včerejší trénink nemá plán");
+  await tap(tr, "#tprt");
+  await tr.waitForTimeout(500);
+  await tr.fill("#rtt", "rozbruslení 10, přihrávky 15, pití 3");
+  await tap(tr, "[data-r=\"prev\"]");
+  await tr.waitForTimeout(500);
+  // okno 📝 Co jsme dělali se vkládá do body (mimo #app), proto čteme #rtr
+  ok(/Náhled: .*3 činnost/.test(await tr.locator("#rtr").innerText()), "trenér: náhled ukáže 3 činnosti");
+  await tap(tr, "[data-r=\"save\"]");
+  await tr.waitForTimeout(1500);
+  const t6 = await text(tr);
+  ok(/skutečně 28 min/.test(t6), "trenér: po uložení karta ukáže skutečný průběh 28 min");
+  ok(/rozbruslení/i.test(t6) && /pití/i.test(t6), "trenér: plán obsahuje zapsané činnosti");
+  await tap(tr, "[data-t=st]");
+  await tr.waitForTimeout(600);
+  await tap(tr, "[data-stv=\"t\"]");
+  await tr.waitForTimeout(1200);
+  ok(/Tréninků v období: 1\b/.test(await text(tr)), "statistika Tréninku vidí zpětně zapsaný trénink");
   ok(!denied([...S.manager.errs, ...S.trener.errs, ...S.hrackaA.errs, ...S.hrackaB.errs, ...S.host.errs]).length, "během testu žádné odmítnutí databází");
   const other = Object.values(S).flatMap(s => s.errs).filter(e => !/permission|insufficient|favicon/i.test(e));
   ok(!other.length, `chyby v konzoli: ${other.length} ${other.slice(0, 3).join(" | ")}`);

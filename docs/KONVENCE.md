@@ -98,6 +98,7 @@ Směr importů: `config` → `core` → `domain` → `views` → `main`. Podrobn
 | `line-split.js` | rozdělení do pětek, ⭐ výkonnost |
 | `training-live.js` | ⏱ živý trénink (hodiny, poloha v plánu, úpravy průběhu, 📋 co následuje `liveQueue` / `atClock`, ⚠ zdržení `delayDue` / `delayLevel`, upozornění, ⌚ text oznámení, `laneSub`) |
 | `training-impro.js` | ⚡ improvizace na ledě (hledání v bance podle textu a části tréninku, nový blok, kam vložit, nové cvičení do banky, počty na ledě) |
+| `training-retro.js` | 📝 Co jsme dělali: parser textu (`parseRetro`, minuty, oddělovače, pauza), párování s bankou (`retroRows`), sestavení plánu a průběhu (`retroBuild`) |
 | `training-actual.js` | ✏️ skutečný průběh tréninku `tract` (`tractFromLive` při ⏹ Konec, `actualPlan` pro statistiky a pokrytí, úpravy `tractRows` / `tractEdit`) |
 | `training-eval.js` | ⭐ hodnocení hráček (nepovinné; blok s 🚫⭐ `ne: true` – `noEvalBlock` z `training-plan.js` – se nehodnotí, `unratedPids` pro 🙂 Ostatním) |
 | `stopwatch.js`, `relay.js` | ⏲ stopky a výsledky měření, 🏃 štafeta |
@@ -139,6 +140,7 @@ Směr importů: `config` → `core` → `domain` → `views` → `main`. Podrobn
 | `trplan-reuse.js` | ⧉ kopie, 📑 šablony, 📊 pokrytí dovedností, ✨ příprava |
 | `line-split-view.js` | rozdělení do pětek, okno ⭐ výkonnosti |
 | `trlive-view.js` | ⏱ živý trénink (karta, obrazovka, přilepené záhlaví se zbývajícím časem, spodní lišta řídícího, 🔒 zámek dotyku, zbytek plánu) |
+| `retro-view.js` | 📝 Co jsme dělali: okno z karty plánu proběhlého tréninku (text, náhled s volbou ✅ / 🔀 / ➕ / 📝 / ☕, 💾 plán + průběh v jedné dávce) |
 | `tract-view.js` | ✏️ skutečný průběh v kartě plánu (souhrn, úprava délek a vypuštění bloků) |
 | `trlive-quick.js` | ⚡ improvizace v živém tréninku (➕ cvičení / ☕ pauza do plánu, trénink bez plánu, 👥 Na ledě s 🚫) |
 | `trlive-alerts.js` | ⏱ vibrace, zvuk, ⌚ oznámení (i změna od řídícího), Wake Lock s obnovou a stavem ☀ |

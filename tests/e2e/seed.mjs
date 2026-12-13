@@ -33,7 +33,9 @@ export async function seed() {
     nom: ["p1", "p2", "p4", "p5", "p6", "p7"], bn: ["p2"],
     lineup: {"1C": "p1", "1LK": "p3", "1PK": "p6", "1LO": "p4", "1PO": "p5", G1: "p7"}, luOk: true};
   t.matches = {m1, m0: t.matches.m0};
-  t.events = {};
+  // v22.63: včerejší trénink bez plánu – trenér k němu zpětně napíše, co se dělalo (📝 Co jsme dělali)
+  t.events = {tr0: {title: "Trénink", date: day(-1), time: "17:00", end: "18:30", place: "Zimní stadion", dl: day(-2) + "T18:00"}};
+  t.trplan = {}; t.tract = {};
   t.attendance = {};
   ["p1", "p2", "p3", "p4", "p5", "p6", "p7"].forEach(p => { t.attendance["m1_" + p] = {eid: "m1", pid: p, st: "yes", d: m1.date}; });
   t.charges = {}; t.debtors = {}; t.trlive = {}; t.attlog = {};
