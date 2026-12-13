@@ -11,7 +11,7 @@ import {esc, toast} from "../core/utils.js";
 import {HK} from "../data/storage.js";
 import {startMs} from "../domain/attendance.js";
 import {DRILL_COLL, drillDoc, drillError} from "../domain/drills.js";
-import {iceCounts, QUICK_DUR, quickBlock, quickDrill, quickHits, quickIdx, quickPlan, quickSec, qDur, started, WHEN} from "../domain/training-impro.js";
+import {iceCounts, paletteDrills, QUICK_DUR, quickBlock, quickDrill, quickHits, quickIdx, quickPlan, quickSec, qDur, started, WHEN} from "../domain/training-impro.js";
 import {LIVE_ST, liveAt, liveCtl, liveSec, TRLIVE_COLL} from "../domain/training-live.js";
 import {BRK_DEF, BRK_DUR, GK, grpLabel, planDoc, TRPLAN_COLL} from "../domain/training-plan.js";
 import {toggleNos} from "./event-core.js";
@@ -24,6 +24,9 @@ const BRK_DURS = [2, 3, 5];
 const CSS = `<style>
 #tlv .tlqb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
 #tlv .tlqb button{min-height:52px;font-size:16px}
+#tlv .tlpal{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 8px}
+#tlv .tlpal button{min-height:60px;font-size:16px;font-weight:700;text-align:left;line-height:1.2}
+#tlv .tlpal button .mu{font-weight:400}
 #tlq{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom,0px))}
 #tlq h2{margin:4px 0 10px;font-size:20px}
 #tlq input,#tlq select{width:100%;min-height:48px;font-size:17px;margin-bottom:6px}
@@ -101,6 +104,35 @@ function iceHtml(X) {
 ${here.map(id => row(id, false)).join("")}${gone.length ? `<div class="tlqh">Chybí (${gone.length})</div>${gone.map(id => row(id, true)).join("")}` : ""}</div>`;
 }
 
+// ===== Rychlá paleta „Teď děláme“ (v22.63) =====
+// Nejčastější cvičení týmu z plánů (paletteDrills); plány se načtou jednou na zařízení (S.pal: undefined = ještě ne,
+// {st, plans}). Chyba čtení = paleta se nezobrazí a ostatní ovládání funguje dál.
+function palLoad() {
+  if (S.pal !== undefined) return;
+  S.pal = {st: "load", plans: []};
+  S.db.collection(TRPLAN_COLL).getAll()
+    .then(p => { S.pal = {st: "ok", plans: p || []}; paint(); })
+    .catch(() => { S.pal = {st: "err", plans: []}; paint(); });
+}
+function palHtml() {
+  palLoad();
+  if (!S.pal || S.pal.st === "load") return '<div class="mu" style="font-size:13px;margin:6px 0">Načítám nejčastější cvičení…</div>';
+  const D = paletteDrills(S.pal.plans, drills());
+  if (!D.length) return '<div class="mu" style="font-size:13px;margin:6px 0">Banka cvičení je prázdná – cvičení přidáš přes ➕ Cvičení.</div>';
+  const head = S.pal.st === "err" ? "⚡ Cvičení z banky (pořadí se nepodařilo načíst)" : "⚡ Teď děláme (klepnutí = hned na led)";
+  return `<div class="tlh2 mu" style="font-size:13px;margin:6px 0">${head}</div><div class="tlpal">${D.map(d => `<button class="s" data-tqp="${esc(d.id)}">${esc(d.name)} <span class="mu">· ${qDur(d.dur)} min</span></button>`).join("")}</div>`;
+}
+// Klepnutí na paletu = vložit cvičení jako ▶ Hned z banky (délka z banky); bez plánu nebo nespuštěný trénink ho spustí
+function palTap(id, guarded) {
+  const d = drillById(id);
+  if (!d) return toast("Cvičení už v bance není");
+  const q = {...fresh(false), txt: d.name, drill: d.id, dur: qDur(d.dur), when: "now"};
+  L.q = q;
+  apply(guarded);
+  if (L.q === q) L.q = null;                                 // nevloženo (např. plán je plný) – okno zůstane zavřené
+  paint();
+}
+
 // ===== Hlavní logika =====
 // Vložení bloku: plán (+ nové cvičení do banky) a u ▶ Hned / prvního spuštění i hodiny – jedna dávka (offline se odešle později)
 function apply(guarded) {
@@ -158,6 +190,7 @@ export function bindQuick(el, guarded) {
     paint();
   });
   el.querySelectorAll("[data-tqn]").forEach(b => b.onclick = () => { const X = X0(); if (X && X.ev) toggleNos(X.ev, b.dataset.tqn); });
+  el.querySelectorAll("[data-tqp]").forEach(b => b.onclick = () => palTap(b.dataset.tqp, guarded));
   if (!L.q) return;
   const s = el.querySelector("#tlqs");
   if (s) s.oninput = () => { Object.assign(L.q, {txt: s.value, drill: ""}); const r = el.querySelector("#tlqr"); if (r) { r.innerHTML = resHtml(); bindRes(r); bindQuickX(r, guarded); } };
@@ -186,7 +219,7 @@ function bindQuickX(el, guarded) {
 export function quickHtml(X) {
   if (!canE() || !X) return "";
   const R = X.roster || {}, n = (R.skaters || []).length + (R.goalies || []).length;
-  return CSS + `<div class="tlqb"><button class="s" data-tq="add">➕ Cvičení</button><button class="s" data-tq="brk">☕ Pauza</button><button class="${L.ice ? "p" : "s"}" data-tq="ice">👥 Na ledě ${n}</button></div>${iceHtml(X)}${formHtml()}`;
+  return CSS + palHtml() + `<div class="tlqb"><button class="s" data-tq="add">➕ Cvičení</button><button class="s" data-tq="brk">☕ Pauza</button><button class="${L.ice ? "p" : "s"}" data-tq="ice">👥 Na ledě ${n}</button></div>${iceHtml(X)}${formHtml()}`;
 }
 // Bez plánu: rovnou okno vložení prvního cvičení (zavřením zůstane jen lišta)
 export function quickEmptyHtml(X) {

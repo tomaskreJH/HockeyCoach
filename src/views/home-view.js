@@ -86,7 +86,7 @@ function liveHtml(L) {
   const names = L.home ? esc(TEAM_NAME) + " – " + esc(L.opp) : esc(L.opp) + " – " + esc(TEAM_NAME), sc = L.home ? L.us + " : " + L.them : L.them + " : " + L.us;
   const act = HK.can("sport") ? '<button class="p w" data-hlv style="margin-top:8px;min-height:52px">▶ Do živého zápisu</button>'
     : '<div class="mu" style="text-align:center;margin-top:4px">👁 Klepni pro čas a průběh zápasu →</div>';
-  return `<div class="cd hml${HK.can("sport") ? "" : ' hmc" data-hwt="1'}"><div class="hmh"><b style="color:var(--no)">🔴 Zápas právě běží</b><span class="tag">${esc(L.perText)}${L.ended ? "" : L.running ? " · ▶" : " · ⏸"}</span></div>
+  return `<div class="cd hml${HK.can("sport") ? "" : ' hmc" data-hwt="1'}"><div class="hmh"><b style="color:var(--no)">🔴 Zápas právě běží</b><span class="tag">${esc(L.perText)}${L.running ? " · ▶" : " · ⏸"}</span></div>
 <div style="text-align:center;margin-top:6px"><b>${names}</b></div><div class="hms">${sc}</div>${act}</div>`;
 }
 // 📅 Příštích 7 dní (dnes až dnes + 6, jen nadcházející, tréninky i zápasy): stejné karty jako v Událostech, s rychlými tlačítky
@@ -168,7 +168,7 @@ export function homeView(a) {
   S.hw = null;
   const P = activePl(), AT = atMap(), byId = new Map(allEvents().map(e => [e.id, e]));
   setSelf(P);
-  const now = Date.now(), today = td(), items = homeItems(S.ev, S.ma), L = liveMatch(S.ma);
+  const now = Date.now(), today = td(), items = homeItems(S.ev, S.ma), L = liveMatch(S.ma, today);
   const week = upcomingEvents(items, S.at, S.evp, now, today), nm = nextMatch(items, now, today);
   // 🆚 Příští zápas nahoře jen jako připomínka, pod ním karty příštích 7 dní (tréninky i zápasy)
   const card = e => { const x = byId.get(e.id); return x ? cardHtml(x, AT, P) : ""; };

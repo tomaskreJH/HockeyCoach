@@ -20,6 +20,13 @@ const p2 = n => String(n).padStart(2, "0");
 const iso = d => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
 // Okamžik začátku události v ms (bez času = začátek dne)
 const startMs = e => new Date(e.date + "T" + (/^\d{1,2}:\d{2}$/.test(e.time || "") ? e.time.padStart(5, "0") : "00:00")).getTime();
+// Konec akce v ms (v22.63.2): zadaný konec; konec před začátkem = přes půlnoc; konec = začátek nebo bez konce začátek + obvyklá délka (trénink 60, zápas 90 min)
+const endMs = e => {
+  const s = startMs(e), dflt = s + (e.type === "match" ? 90 : 60) * 60000;
+  if (!/^\d{1,2}:\d{2}$/.test(e.end || "")) return dflt;
+  const t = new Date(e.date + "T" + e.end.padStart(5, "0")).getTime();
+  return t === s ? dflt : t > s ? t : t + DAY_MS;
+};
 const byStart = (a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""));
 
 // ===== Události =====
@@ -85,7 +92,7 @@ export function seriesVs(ma, opp, day) {
 // Každá s mojí odpovědí, počtem „Jdu“ a uzavřením přihlašování (po termínu nebo zahájený zápas).
 export function upcomingEvents(items, at, mid, now, today, n = DAYS_AHEAD) {
   const {from, to} = daysRange(today, n);
-  const ahead = e => e.date > today || !e.time || startMs(e) >= now;
+  const ahead = e => e.date > today || !e.time || endMs(e) > now;
   return (items || []).filter(e => e.date >= from && e.date <= to && ahead(e) && !e.closed && !e.live).sort(byStart).map(e => ({
     ...e, ans: myAnswer(at, e.id, mid), going: goingCount(at, e.id), locked: regClosed(e, now, today), past: false
   }));
@@ -128,10 +135,19 @@ export function flowWarn(flow) {
 }
 
 // ===== Živý zápis =====
-// Běžící zápas (zahájený živý zápis, neuzavřený): {id, opp, home, us, them, per, perText, running, ended}; null = žádný
-export function liveMatch(ma) {
-  const m = (ma || []).filter(x => x && x.live && !x.closed).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))[0];
+// Zahájený neuzavřený zápas s datem dnes nebo včera (zápas přes půlnoc), i po ⏹ Konec: živý zápis se dá otevřít a zrušit konec.
+// Starší neuzavřený zápas nepatří mezi otevřené (v Zápasech je označen ⚠️ neuzavřen).
+export function isOpenLive(m, today) {
+  if (!m || !m.live || m.closed) return false;
+  const yest = iso(new Date(new Date(today + "T12:00:00").getTime() - DAY_MS));
+  return m.date === today || m.date === yest;
+}
+// Běží zápas právě teď (banner, náhled): otevřený zápas bez ⏹ Konec (end)
+export function isLive(m, today) { return isOpenLive(m, today) && !m.end; }
+// Běžící zápas (viz isLive): {id, opp, home, us, them, per, perText, running}; null = žádný
+export function liveMatch(ma, today) {
+  const m = (ma || []).filter(x => isLive(x, today)).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))[0];
   if (!m) return null;
-  const [us, them] = score(m), per = +m.live.per || 1, ended = !!m.end;
-  return {id: m.id, opp: m.opp || "", home: !!m.home, us, them, per, perText: ended ? "Konec zápasu" : PER_LABEL[per] || per + ". třetina", running: !!m.live.running, ended};
+  const [us, them] = score(m), per = +m.live.per || 1;
+  return {id: m.id, opp: m.opp || "", home: !!m.home, us, them, per, perText: PER_LABEL[per] || per + ". třetina", running: !!m.live.running};
 }

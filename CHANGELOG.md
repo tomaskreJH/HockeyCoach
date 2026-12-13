@@ -2,6 +2,47 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.63.2 (13. 12. 2026) – 🔧 Trénink, který začal a ještě neskončil, zůstane nahoře
+> **Nasazení – kanál 🧪 BETA:** commit „v22.63.2“ do větve **`beta`**. firestore.rules a Cloud Functions beze změny. Cache `hokej-beta-v174`. 🔒 Vyžadovat verzi: ne.
+
+**Pro trenéra**
+- **Nadcházející akce, která ještě neskončila**, zůstane na 🏠 Domů nahoře, i když začala před chvílí. Konec bere z vyplněného času konce, jinak začátek + obvyklá délka (trénink 60 min, zápas 90 min).
+- **🔴 Právě běží** u živého tréninku se ukáže jen v den tréninku. Starší běžící trénink má ⏱ neukončen.
+
+**Technické**
+- `domain/home-summary.js`: `endMs` a filtr `upcomingEvents` podle konce místo začátku.
+- `views/trlive-view.js`: karta živého tréninku dostává datum akce (`liveCardHtml(eid, date)`).
+- Testy: `tests/home-summary.test.js` (upcomingEvents), e2e `tests/e2e/seed.mjs` a `run.mjs` (krok 7: trénink začal před 30 minutami je na Domů).
+
+## v22.63.1 (13. 12. 2026) – 🔧 Oprava: starý „běžící“ zápas a trénink bez konce
+> **Nasazení – kanál 🧪 BETA:** commit „v22.63.1“ do větve **`beta`**. firestore.rules, data i Cloud Functions beze změny (data se nemění, uzavření zápasu se nespouští). Cache `hokej-beta-v173`. 🔒 Vyžadovat verzi: ne.
+
+**Pro trenéra**
+- **🔴 Zápas právě běží** (🏠 Domů) a náhled zápasu ukážou jen zápas dnes nebo včera, který je zahájený, neuzavřený a bez ⏹ Konec. Starý zápas, který zůstal otevřený, už banner nezabírá.
+- **⚠️ neuzavřen** u zápasu v seznamu Zápasů: zápas byl zahájen, ale není uzavřen a neběží. Uzavřeš ho v detailu (Uzavření zápasu); data se nemění.
+- **⏱ probíhá** u tréninku jen v den události; starší běžící trénink ukáže **⏱ neukončen**.
+
+**Technické**
+- `domain/home-summary.js`: `isLive(m, today)`, `liveMatch(ma, today)` (bez pole `ended`); `watchable` a `live-view.js` používají `isLive`.
+- `domain/event-status.js`: `trainState(plan, live, ev, evDate, today)` vrací `live: "stale"` pro běžící hodiny mimo den události.
+- Testy: `tests/home-summary.test.js` (liveMatch), nový `tests/event-status.test.js` (trainState).
+
+## v22.63 (13. 12. 2026) – 📝 Trénink bez přípravy: zpětný zápis textem a rychlá paleta
+> **Nasazení – kanál 🧪 BETA:** commit „v22.63“ do větve **`beta`**. firestore.rules, data i Cloud Functions beze změny. Cache `hokej-beta-v172`. 🔒 Vyžadovat verzi: ne.
+
+**Pro trenéra**
+- **📝 Co jsme dělali** (karta Plán tréninku u proběhlého tréninku, s plánem i bez něj): napíšeš nebo nadiktuješ do telefonu, např. *rozbruslení 10, přihrávky ve dvojicích 15, hra 3 na 3 20, pití 3*. 🔍 Náhled spáruje činnosti s 📚 bankou (✅ z banky, 🔀 k potvrzení, ➕ nové cvičení, 📝 jen text, ☕ pauza); opravy jedním klepnutím, minuty −/+.
+- **💾 Uložit** zapíše plán i skutečný průběh najednou, trénink se hned počítá do statistik a pokrytí. Existující plán se nahradí až po druhém klepnutí.
+- **⚡ Teď děláme** (živý trénink nad ➕ Cvičení): osm nejčastějších cvičení týmu jako velká tlačítka. Klepnutí = cvičení hned na led (délka z banky). Bez plánu stačí ⚡ Bez plánu a jedno klepnutí.
+- Počet klepnutí: zpětný zápis z 35–50 na 4–6 (📝, pole, 🔍, 💾); vložení cvičení za běhu ze 4–5 na 1.
+
+**Pro vývoj**
+- Nové moduly: `domain/training-retro.js` (parser, párování, sestavení plánu přes `planDoc` a průběhu přes `tractDoc`), `views/retro-view.js` (okno), `paletteDrills` v `domain/training-impro.js`, paleta v `views/trlive-quick.js` (`S.pal`).
+- Paleta načte všechny plány **jednou na zařízení** (čtení `trplan`, 📉 jednorázově při prvním otevření živého tréninku).
+- Testy: `tests/training-retro.test.js` (20 kontrol parseru, párování, sestavení a palety); scénář trenéra v `tests/e2e/run.mjs` (včerejší trénink bez plánu v seedu).
+
+**Beze změny:** pravidla databáze, tvar dokumentů `trplan` a `tract`, živý zápis, pokladna, Cloud Functions.
+
 ## v22.62.1 (13. 12. 2026) – 🧪 Automatický průchod aplikací funguje
 > **Nasazení – kanál 🧪 BETA:** commit „v22.62.1“ do `beta`. Pravidla, data, funkce beze změny. Cache `hokej-beta-v171`.
 

@@ -24,11 +24,13 @@ export function cashState(e, ch, today, now) {
   if (cost > 0 && String(e.date || "") < today) return {st: "open", cost};
   return null;
 }
-// Stav tréninku: plan = dokument trplan (nebo null), live = trlive (nebo null), ev = treval (nebo null).
-// Vrací {plan: počet bloků, live: "run" | "pause" | "end" | "", rated: počet ohodnocených hráček}
-export function trainState(plan, live, ev) {
+// Stav tréninku: plan = dokument trplan (nebo null), live = trlive (nebo null), ev = treval (nebo null);
+// evDate = datum tréninku, today = dnes („RRRR-MM-DD“). Běžící hodiny („run“/„pause“) platí jen v den události, jinak „stale“ (⏱ neukončen).
+// Vrací {plan: počet bloků, live: "run" | "pause" | "end" | "stale" | "", rated: počet ohodnocených hráček}
+export function trainState(plan, live, ev, evDate, today) {
   const blocks = plan && Array.isArray(plan.blocks) ? plan.blocks.length : 0;
-  const st = live && ["run", "pause", "end"].includes(live.st) ? live.st : "";
+  let st = live && ["run", "pause", "end"].includes(live.st) ? live.st : "";
+  if ((st === "run" || st === "pause") && evDate && today && evDate !== today) st = "stale";
   const pids = new Set();
   Object.values((ev && ev.r) || {}).forEach(o => Object.keys((o && o.pl) || {}).forEach(pid => { if ((o.pl[pid] || {}).r) pids.add(pid); }));
   return {plan: blocks, live: st, rated: pids.size};

@@ -8,7 +8,8 @@ import {COLS, LAYOUT, ULAB} from "../config/constants.js";
 import {TEAM_NAME} from "../config/team-config.js";
 import {baseKey, capName, curM, nomOf, pl, pn, score, shots, slotIds, slotKey} from "../core/selectors.js";
 import {S} from "../core/state.js";
-import {$, cd, esc, mmss, toast} from "../core/utils.js";
+import {$, cd, esc, mmss, td, toast} from "../core/utils.js";
+import {isOpenLive} from "../domain/home-summary.js";
 import {act, el_, ela, logEv, migrate, perMs, periodEndPlan, procExp, shiftMax, sk, skCount} from "../domain/live-engine.js";
 import {flowStats} from "../domain/game-flow.js";
 import {perLabel, timeline} from "../domain/timeline.js";
@@ -32,7 +33,7 @@ const unitLabel=k=>k[0]==="P"?"⚡ PP "+k[2]:"🛡 OS "+(k==="SH1"||k==="SH3"?1:
 // Sestaví celou obrazovku živého zápisu, pak napojí obsluhu (live-events.js) a panely menu ⋯ (live-panels.js)
 export function liveRender(){const e=$("#lv");
 if(!S.lv){if(e.style.display!=="none"){e.innerHTML="";e.style.display="none"}if(S.wl){S.wl.release().catch(()=>{});S.wl=null}return}
-const m=curM();if(!m||!m.live||m.closed){S.lv=false;e.style.display="none";return}
+const m=curM();if(!isOpenLive(m,td())){S.lv=false;e.style.display="none";return}
 if(!S.wl&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>S.wl=l).catch(()=>{});
 e.style.display="block";migrate(m.live);const L=m.live,[g,o]=score(m),sh=shots(m),fl=flowStats(m),now=el_(L),us=sk(L,"us",now),op=sk(L,"opp",now),u=(L.u||[]).slice(-1)[0],run=L.running,ended=!!m.end,plan=periodEndPlan(m);
 const sit=us>op?"Přesilovka "+us+" na "+op:op>us?"Oslabení "+us+" na "+op:us+" na "+op,grp=grpFor(us,op),uv=unitView(L,us,op);e.style.paddingBottom=run?"130px":"310px";const lay=LAYOUT(us),shown=COLS.filter(c=>lay.includes(c)||L.ice[c]),gt=`grid-template-columns:repeat(${shown.length},minmax(0,1fr))`;

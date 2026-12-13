@@ -3,7 +3,7 @@
 // Plán trplan/{eid} se mění jen přidáním bloku (klíče hodnocení a měření jsou podle id bloku a linky – platí dál);
 // „▶ Hned“ = blok se vloží za současný a hodiny trlive na něj skočí (zbytek současného bloku odpadne jako u ▶ Teď).
 // ===== Importy =====
-import {BLK_DUR_MAX, BLK_DUR_MIN, BRK_DEF, BRK_DUR, BRK_MAX, GK, laneBlank, newPid, PLAN_MAX, planBlank, planTimes} from "./training-plan.js";
+import {BLK_DUR_MAX, BLK_DUR_MIN, BRK_DEF, BRK_DUR, BRK_MAX, drillUsage, GK, laneBlank, newPid, PLAN_MAX, planBlank, planTimes} from "./training-plan.js";
 import {liveBlocks, LIVE_ST} from "./training-live.js";
 import {fold} from "./drills.js";
 import {clamp} from "../core/utils.js";
@@ -13,6 +13,7 @@ export const QUICK_DUR = [3, 5, 8, 10, 15, 20];          // nabídka délky (min
 export const QUICK_DEF = 10;                             // výchozí délka nového cvičení bez banky
 export const QUICK_HITS = 8;                             // nejvýš tolik cvičení z banky ve výsledku hledání
 export const QUICK_CAT_HITS = 15;                        // nejvýš tolik cvičení při procházení jen podle části tréninku (bez textu)
+export const PALETTE_N = 8;                             // velká tlačítka rychlé palety na ledě
 export const WHEN = {now: "▶ Hned", next: "⏭ Po tomto bloku", end: "⤓ Na konec"};
 export const GK_DN = "🥅 Brankářky – vlastní cvičení";    // název linky brankářek, když jim cvičení vybere jejich trenér
 // Nové cvičení založené na ledě: dovednost podle zvolené kategorie (doplní se později v 📚 bance)
@@ -78,6 +79,13 @@ export function quickPlan(plan, blk, i) {
 }
 // Začátek bloku i (s od začátku plánu) v tomto průběhu (vypuštěné / zkrácené bloky z trlive platí dál)
 export const quickSec = (blocks, live, i) => { const T = planTimes(liveBlocks(blocks, live)); return T[i] ? T[i].a : 0; };
+
+// ===== Rychlá paleta =====
+// ⚡ Paleta „Teď děláme“ (v22.63): nejčastější cvičení týmu podle použití v plánech (drillUsage), doplněná abecedně z banky; bez archivovaných
+export function paletteDrills(plans, list, n = PALETTE_N) {
+  const use = drillUsage(plans || []), L = (list || []).filter(d => d && !d.arch);
+  return L.sort((a, b) => (use[b.id] || 0) - (use[a.id] || 0) || String(a.name || "").localeCompare(String(b.name || ""), "cs")).slice(0, n);
+}
 
 // ===== Kdo je na ledě =====
 // Přítomné hráčky po skupinách: roster = {lines, skaters [{id}], goalies [id]} → {skupina: počet} (pětky 1–4, "G"; bez dresu "-")

@@ -4,7 +4,7 @@
 // ===== Importy =====
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {flowWarn, goingSplit, homeItems, liveMatch, matchCountdown, myAnswer, myPay, nextMatch, regClosed, seriesVs, teamPay, unanswered, upcomingEvents, daysRange} from "../src/domain/home-summary.js";
+import {flowWarn, goingSplit, homeItems, isOpenLive, liveMatch, matchCountdown, myAnswer, myPay, nextMatch, regClosed, seriesVs, teamPay, unanswered, upcomingEvents, daysRange} from "../src/domain/home-summary.js";
 
 // ===== Konstanty =====
 const TODAY = "2026-10-21";                                      // středa
@@ -113,13 +113,29 @@ test("flowWarn: první měsíc pod rezervou / pod nulou z cashflow, jinak null",
 });
 
 // ===== Živý zápis =====
-test("liveMatch: zahájený neuzavřený zápas se skóre a třetinou; uzavřený a nezahájený ne", () => {
+test("liveMatch (v22.63.1): běží jen zahájený neuzavřený zápas bez ⏹ Konec, dnes nebo včera; uzavřený, ukončený a starší ne", () => {
   const ev = [{k: "G", team: "us"}, {k: "G", team: "us"}, {k: "G", team: "opp"}, {k: "S", team: "us"}];
-  assert.equal(liveMatch([{id: "x", live: {per: 2}, closed: true}, {id: "y"}]), null);
-  assert.deepEqual(liveMatch([{id: "x", opp: "Lvice", home: true, events: ev, live: {per: 2, running: true}}]),
-    {id: "x", opp: "Lvice", home: true, us: 2, them: 1, per: 2, perText: "2. třetina", running: true, ended: false});
-  assert.equal(liveMatch([{id: "x", events: [], live: {per: 4}}]).perText, "Prodloužení");
-  assert.equal(liveMatch([{id: "x", events: [], live: {per: 3}, end: {per: 3}}]).perText, "Konec zápasu");
+  const T = "2026-10-21", Y = "2026-10-20", OLD = "2026-10-10";
+  assert.equal(liveMatch([{id: "x", date: T, live: {per: 2}, closed: true}, {id: "y", date: T}], T), null);
+  assert.deepEqual(liveMatch([{id: "x", date: T, opp: "Lvice", home: true, events: ev, live: {per: 2, running: true}}], T),
+    {id: "x", opp: "Lvice", home: true, us: 2, them: 1, per: 2, perText: "2. třetina", running: true});
+  assert.equal(liveMatch([{id: "x", date: Y, events: [], live: {per: 1}}], T).id, "x", "zápas přes půlnoc (včera) pořád běží");
+  assert.equal(liveMatch([{id: "x", date: OLD, events: [], live: {per: 1}}], T), null, "starší neuzavřený zápas už neběží");
+  assert.equal(liveMatch([{id: "x", date: T, events: [], live: {per: 3}, end: {per: 3}}], T), null, "po ⏹ Konec neběží");
+  assert.equal(liveMatch([{id: "x", date: T, events: [], live: {per: 4}}], T).perText, "Prodloužení");
+  // Po ⏹ Konec zápas nebeží (banner), ale jde otevřít živý zápis a zrušit konec (isOpenLive)
+  assert.equal(isOpenLive({date: T, live: {per: 3}, end: {per: 3}}, T), true);
+  assert.equal(isOpenLive({date: OLD, live: {per: 3}}, T), false);
+});
+
+test("upcomingEvents (v22.63.2): akce, která začala před 30 minutami a ještě neskončila, zůstane nahoře; skončená zmizí", () => {
+  const T = "2026-10-21", now = new Date(T + "T10:30:00").getTime();
+  const items = homeItems([{id: "bezk", date: T, time: "10:00", title: "Trénink"}, {id: "skonc", date: T, time: "09:00", end: "10:15"}], []);
+  assert.deepEqual(upcomingEvents(items, [], "", now, T).map(e => e.id), ["bezk"]);
+  // konec ve stejný čas jako začátek (překlep) = obvyklá délka, ne celý den
+  const same = homeItems([{id: "stejny", date: T, time: "10:00", end: "10:00"}], []);
+  assert.deepEqual(upcomingEvents(same, [], "", new Date(T + "T11:30:00").getTime(), T).map(e => e.id), []);
+  assert.deepEqual(upcomingEvents(same, [], "", new Date(T + "T10:30:00").getTime(), T).map(e => e.id), ["stejny"]);
 });
 
 test("goingSplit (v22.13): přihlášené hráčky v poli a brankářky; realizační tým, jiná událost a jiné odpovědi se nepočítají", () => {

@@ -9,7 +9,7 @@
 import {armed, confirm2} from "../core/actions.js";
 import {nm} from "../core/selectors.js";
 import {S} from "../core/state.js";
-import {esc, toast} from "../core/utils.js";
+import {esc, td, toast} from "../core/utils.js";
 import {HK} from "../data/storage.js";
 import {laneMeas} from "../domain/stopwatch.js";
 import {TRACT_COLL, tractFromLive} from "../domain/training-actual.js";
@@ -159,9 +159,10 @@ function remoteAlert(old) {
 }
 
 // ===== Vykreslení: karta =====
-function cardHtml(eid) {
-  const v = L.live, st = v && LIVE_ST[v.st] ? v.st : null;
-  const txt = v === undefined ? "" : st === "run" ? "🔴 Právě běží" : st === "pause" ? "⏸ Pozastaveno" : st === "end" ? "Skončil" : canE() ? "Spustíš na ledě – hodiny uvidí celý realizační tým." : "Až trenér spustí, uvidíš, kde právě jste.";
+// date = datum tréninku („RRRR-MM-DD“): běžící hodiny („🔴 Právě běží“) se ukážou jen v den tréninku, jinak „⏱ neukončen“ (v22.63.2)
+function cardHtml(eid, date) {
+  const v = L.live, st = v && LIVE_ST[v.st] ? v.st : null, other = !!date && date !== td();
+  const txt = v === undefined ? "" : (st === "run" || st === "pause") && other ? "⏱ neukončen" : st === "run" ? "🔴 Právě běží" : st === "pause" ? "⏸ Pozastaveno" : st === "end" ? "Skončil" : canE() ? "Spustíš na ledě – hodiny uvidí celý realizační tým." : "Až trenér spustí, uvidíš, kde právě jste.";
   return `<div class="row" style="align-items:center;margin:8px 0"><button class="${st === "run" || st === "pause" ? "p" : "s"}" id="tlgo" style="flex:none;min-height:48px">⏱ Živý trénink</button><span class="mu" style="font-size:13px">${txt}</span></div>`;
 }
 
@@ -518,10 +519,10 @@ try {
 
 // ===== Exporty =====
 // Řádek „⏱ Živý trénink“ se stavem hodin do karty plánu (jen s plánem a jen pro realizační tým); poslech trlive/{eid} otevřeného tréninku
-export function liveCardHtml(eid) {
+export function liveCardHtml(eid, date) {
   if (!HK.can("sport")) return "";
   ensureLive(eid);
-  return cardHtml(eid);
+  return cardHtml(eid, date);
 }
 // ⚡ Tlačítko „Bez plánu – improvizovat“ do karty plánu bez bloků (jen kdo smí plán upravovat); poslech trlive/{eid}
 export function liveImproHtml(eid) {
