@@ -30,7 +30,7 @@ Směr importů: `config` → `core` → `domain` → `views` → `main`. Podrobn
 | `.github/workflows/pages.yml` | 🧪 nasazení na GitHub Pages: větev `main` do kořene, `beta` do `beta/` |
 | `styles/main.css` | všechny styly, barvy jako proměnné (`--ac`, `--ok`, `--no`, `--wa`, `--a2`) pro světlý i tmavý režim |
 | `styles/arena.css`, `styles/fonts/` | 🎨 vzhled 🏟 Aréna (jen při `data-skin="arena"`: barvy, písmo Barlow Condensed, povrch prvků – rozměry z `main.css`); nové styly piš do `main.css` přes proměnné, Aréna je převezme |
-| `firestore.rules` | pravidla databáze – jediná skutečná ochrana dat (publikuje se ručně) |
+| `firestore.rules` | pravidla databáze – jediná skutečná ochrana dat (nasazuje AI přes `firebase deploy` se zálohou, viz `~/ai-pravidla/nastaveni/firebase/README.md`) |
 | `src/main.js` | spuštění: přihlášení, poslech kolekcí podle role, první vykreslení, Zpět |
 | `src/debug.js` | ruční ladění (`?debug` → `window.__hk`) |
 | `src/lib/qrcode.js` | cizí knihovna QR – neupravovat |

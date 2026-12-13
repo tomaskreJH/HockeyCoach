@@ -49,7 +49,7 @@ Web staví GitHub Actions (`.github/workflows/pages.yml`) z obou větví: **`mai
 
 ## Nasazení nové verze
 1. Záloha dat: ⚙️ → 💾 Data → Stáhnout zálohu (kód má historii v Gitu).
-2. Podle CHANGELOG **publikovat firestore.rules** (před, nebo po commitu).
+2. Podle CHANGELOG nasadit `firestore.rules` (AI: `firebase deploy --only firestore:rules` se zálohou předchozích pravidel).
 3. Commit verze je v `beta` (zapisuje Claude, včetně smazaných souborů); vydání pro všechny PR `beta → main`.
 4. Na zařízeních ⚙️ → **Načíst novou verzi** (maže jen kopii svého kanálu).
 5. Když to CHANGELOG uvádí: manager ve **stabilní** verzi ⚙️ → **🔒 Vyžadovat verzi** (starší zařízení pak nic nezapisují).
