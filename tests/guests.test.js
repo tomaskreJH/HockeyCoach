@@ -62,7 +62,7 @@ test("fromPub: hostující dostane tréninky a zápasy ve tvaru events / matches
 
 test("pravidla: hostující čte jen sebe, evpub a lineuppub zapisuje trenér / kustod", () => {
   const r = readFileSync(new URL("../firestore.rules", import.meta.url), "utf8");
-  assert.match(r, /function isTeam\(\) \{ return isMember\(\) && role\(\) != 'host'; \}/);
+  assert.match(r, /function isTeam\(\) \{ return isMember\(\) && role\(\) in \['manager', 'trener', 'asistent', 'hracka'\]; \}/);   // stará neznámá role nedává čtení
   assert.match(r, /function isPlayer\(\) \{ return isMember\(\) && role\(\) in \['hracka', 'host'\]/);
   assert.match(r, /match \/players\/\{id\} \{\n      allow read: if isTeam\(\) \|\| \(isHost\(\) && id == myPid\(\)\);/);
   assert.match(r, /match \/attendance\/\{id\} \{\n      allow read: if isTeam\(\) \|\| \(isHost\(\) && resource\.data\.pid == myPid\(\)\);/);
@@ -71,7 +71,7 @@ test("pravidla: hostující čte jen sebe, evpub a lineuppub zapisuje trenér / 
   assert.match(r, /match \/evpub\/\{id\} \{\n      allow read: if isMember\(\);\n      allow create, update: if isStaff\(\) && pubOk/);
   assert.match(r, /match \/lineuppub\/\{id\} \{\n      allow read: if isTeam\(\) \|\| hostGoing\(id\);/);
   assert.match(r, /get\(attPath\(eid\)\)\.data\.st == 'yes'/);
-  assert.match(r, /role\(\) != 'host' && get\(memberPath\(\)\)\.data\.get\('cash', false\) == true/, "hostující není pokladník");
+  assert.match(r, /isTeam\(\) && get\(memberPath\(\)\)\.data\.get\('cash', false\) == true/, "hostující není pokladník");
 });
 
 // ===== ✅ Potvrzení dresů (v22.16) =====

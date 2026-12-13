@@ -1,6 +1,6 @@
 {
   "name": "hokej-zapasy",
-  "version": "22.60",
+  "version": "22.62.1",
   "private": true,
   "description": "HockeyCoach – aplikace pro trenéry hokejového týmu: soupiska, sestavy, rotace hráček, živý zápis, statistiky, události, docházka a pokladna (předpisy, úhrady, vklady, výdaje, zůstatek, měsíční příspěvky, platy, hospodaření po měsících, CSV).",
   "type": "module",
@@ -10,9 +10,11 @@
   "scripts": {
     "start": "npx --yes serve .",
     "test": "node --import ./tests/support/setup.mjs --test \"tests/**/*.test.js\"",
-    "smoke": "node tests/smoke/smoke-run.mjs"
+    "smoke": "node tests/smoke/smoke-run.mjs",
+    "e2e": "firebase emulators:exec --only auth,firestore --project demo-hockeycoach \"node tests/e2e/run.mjs\""
   },
   "devDependencies": {
-    "jsdom": "^26.1.0"
+    "jsdom": "^26.1.0",
+    "playwright-core": "^1.66.0"
   }
 }

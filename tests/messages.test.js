@@ -4,14 +4,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readdirSync, readFileSync, statSync} from "node:fs";
 import {join} from "node:path";
+import {fileURLToPath} from "node:url";
 import {MSG, TOAST_MS, failMsg} from "../src/core/utils.js";
 import {CONFIRM_MS} from "../src/core/actions.js";
 
 // ===== Pomocné funkce =====
-const ROOT = new URL("../src/", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("../src/", import.meta.url)); // funguje i na Windows (mezera v cestě)
 // Všechny zdrojové soubory aplikace (bez cizí knihovny QR)
 function files(dir = ROOT) {
-  return readdirSync(dir).flatMap(f => { const p = join(dir, f); return statSync(p).isDirectory() ? files(p) : p.endsWith(".js") && !p.includes("/lib/") ? [p] : []; });
+  return readdirSync(dir).flatMap(f => { const p = join(dir, f); return statSync(p).isDirectory() ? files(p) : p.endsWith(".js") && !/[\\/]lib[\\/]/.test(p) ? [p] : []; });
 }
 
 // ===== Texty =====

@@ -18,6 +18,7 @@ import {DRILL_COLL} from "./domain/drills.js";
 import {PRICE_COLL} from "./domain/economy.js";
 import {EVPUB_COLL, LUPUB_COLL, fromPub} from "./domain/guests.js";
 import {JOIN_COLL} from "./domain/join-requests.js";
+import {outOfMatch, pruneOut} from "./domain/lineup.js";
 import {REQ_COLL} from "./domain/requests.js";
 import {NOTE_COLL, PPAY_COLL, SPAY_COLL, joinAttNotes, joinPlPay, joinStaffPay} from "./domain/private-data.js";
 import {moneyLeft} from "./domain/money-load.js";
@@ -38,7 +39,7 @@ import {render} from "./views/shell.js";
 
 // ===== Konstanty a stav =====
 // Surová data z databáze; do S jde jejich spojení s citlivými kolekcemi (pl + pp, tr + sp, at + an)
-const R = {pl: [], pp: {}, tr: [], sp: {}, at: []};
+const R = {pl: [], pp: {}, tr: [], sp: {}, at: [], ma: null};   // ma = surové zápasy (jen týmová větev, hostující čte evpub)
 // Hostující: události, jejichž formaci už poslouchá (lineuppub/{eid})
 const luOn = new Set();
 
@@ -48,7 +49,9 @@ const mapOf = s => Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
 // Spojení surových dat s citlivými kolekcemi (attnote, staffpay, plpay)
 const joinPl = () => { S.pl = joinPlPay(R.pl, R.pp); };
 const joinTr = () => { S.tr = joinStaffPay(R.tr, R.sp); };
-const joinAt = () => { S.at = joinAttNotes(R.at, S.an); };
+const joinAt = () => { S.at = joinAttNotes(R.at, S.an); joinMa(); };
+// Zápasy bez hráček odhlášených po nominaci (domain/lineup.js – pruneOut); S.maOut = kdo byl vyřazen (upozornění v detailu zápasu)
+function joinMa() { if (!R.ma) return; S.maOut = Object.fromEntries(R.ma.map(m => [m.id, outOfMatch(m, S.at)]).filter(x => x[1].length)); S.ma = R.ma.map(m => pruneOut(m, S.at)); }
 // Chyba citlivé / nové kolekce: jen záznam do konzole, aplikace běží dál
 const erP = c => e => console.warn("Kolekce " + c + " se nenačetla:", e && (e.code || e.message));
 // Překreslení a automatická synchronizace (veřejné dokumenty hostujících, omluvy z nepřítomnosti – views/auto-sync.js)
@@ -115,7 +118,7 @@ function teamData(db, ok) {
   const er = e => { S.err = "Chyba databáze: " + e.message; render(); };
   const erX = k => e => { S.evErr = e.code || e.message; ok(k); render(); };
   db.collection("players").onSnapshot(s => { R.pl = rows(s); joinPl(); ok("p"); upd(); refreshJoin(); }, er);
-  db.collection("matches").onSnapshot(s => { S.ma = rows(s); ok("m"); upd(); if (S.ready && HK.can("sport")) { syncOps(); fixClosed(); } }, er);
+  db.collection("matches").onSnapshot(s => { R.ma = rows(s); joinMa(); ok("m"); upd(); if (S.ready && HK.can("sport")) { syncOps(); fixClosed(); } }, er);
   db.collection("opponents").onSnapshot(s => { S.op = rows(s); ok("o"); render(); if (S.ready && HK.can("sport")) syncOps(); }, er);
   db.collection("events").onSnapshot(s => { S.ev = rows(s); ok("e"); upd(); }, erX("e"));
   db.collection("attendance").onSnapshot(s => { R.at = rows(s); joinAt(); ok("a"); upd(); }, erX("a"));

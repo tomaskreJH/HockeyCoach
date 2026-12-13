@@ -559,3 +559,13 @@ Předpoklad: aspoň jeden budoucí trénink má plán s cvičeními (popis, obr�
 1. Nasaď Cloud Functions (`docs/notifikace-nasazeni.md`), na telefonech manažera, trenéra i hráčky zapni ⚙️ → 🔔.
 2. Jako hráčka podej po uzávěrce žádost o změnu účasti → manager a trenér dostanou oznámení; na Domů vidí pruh ✋.
 3. Schval jednu a zamítni druhou → hráčka dostane oznámení a na Domů kartu „Vyřízená žádost“ (3 dny) s odpovědí.
+
+## 63. v22.61 – 🏒 odhlášení po nominaci
+1. Publikuj `firestore.rules` (v22.61) v konzoli Firebase. Přihlas se jako manager, trenér, hráčka a hostující – vše se načte jako dřív (žádné „permission-denied“).
+2. Jako trenér nominuj zápas a uzavři sestavu, kde je hráčka A v 1. pětce a hráčka B jen náhradnice.
+3. Jako hráčka A dej ❌ Nejdu → u trenéra A zmizí z nominace i sestavy, nahoře „⚠️ Odhlásila se po nominaci“, sestava je „hotová, ale neuzavřená“ (nebo v 1. pětce chybí). Hráčky uzavřenou sestavu nevidí, dokud ji trenér znovu neuzavře.
+4. Jako hráčka B dej ❓ Nejsem jistý → zmizí z náhradnic, sestava zůstane uzavřená.
+5. Hráčka A znovu ✅ Jdu (před úpravou zápasu trenérem) → vrátí se na své místo.
+6. Zahájený a uzavřený zápas: změna odpovědi nominaci nemění.
+7. Odhlášení z aplikace (⚙️ → Odhlásit) → po novém přihlášení jiným účtem se data předchozího účtu neukážou ani offline.
+8. Cvičení s obrázkem a videem: obrázky i video se zobrazují; odkaz `http://` (bez s) už nejde uložit.

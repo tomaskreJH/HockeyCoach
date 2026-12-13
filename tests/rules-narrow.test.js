@@ -48,7 +48,7 @@ test("pravidla: role odpovídají aplikaci – isMgr = admin, isRoster = roster,
   assert.deepEqual(rolesOf("isMgr"), appRoles("admin"));
   assert.deepEqual(rolesOf("isRoster"), appRoles("roster"));
   assert.deepEqual(rolesOf("isStaff"), appRoles("sport"));
-  assert.match(RULES, /function isCash\(\) \{ return isMember\(\) && \(role\(\) == 'manager' \|\| \(role\(\) != 'host' && get\(memberPath\(\)\)\.data\.get\('cash', false\) == true\)\); \}/);
+  assert.match(RULES, /function isCash\(\) \{ return isMember\(\) && \(role\(\) == 'manager' \|\| \(isTeam\(\) && get\(memberPath\(\)\)\.data\.get\('cash', false\) == true\)\); \}/);
   assert.match(RULES, /function myRole\(\) \{ return role\(\); \}/);
 });
 

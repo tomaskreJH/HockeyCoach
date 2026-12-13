@@ -60,7 +60,7 @@ function listHtml() {
 // ➕ Formulář nového cvičení: povinně název, kategorie a délka; popis a ▸ obrázek / video / PDF volitelně (dovednosti doplní banka).
 // Bez práva upravovat banku jen název a délka – cvičení se vloží 📝 jen do plánu.
 function newHtml() {
-  const n = P.nd, bank = canNew(), img = n.nw.map((x, i) => `<div style="position:relative"><img src="${x.d}" alt="" style="height:72px;border-radius:8px;border:1px solid var(--bd)"><button class="d" data-dpni="${i}" style="position:absolute;top:2px;right:2px;padding:2px 8px;min-height:0">✕</button></div>`).join("");
+  const n = P.nd, bank = canNew(), img = n.nw.map((x, i) => `<div style="position:relative"><img src="${esc(x.d)}" alt="" style="height:72px;border-radius:8px;border:1px solid var(--bd)"><button class="d" data-dpni="${i}" style="position:absolute;top:2px;right:2px;padding:2px 8px;min-height:0">✕</button></div>`).join("");
   const free = `<button class="${bank ? "s" : "p"} w" id="dpnfree" style="min-height:50px;margin-top:8px">📝 Jen do plánu (bez banky)</button><div class="mu" style="font-size:12px;margin-top:4px">Jen do plánu = jednorázové cvičení (jen název a délka) – nehodnotí se a v 📚 bance nebude.</div>`;
   if (!bank) return CSS + `<div class="dph"><button class="s" id="dpnx" style="flex:none;min-height:46px">← Zpět</button><b style="flex:1">➕ Cvičení jen do plánu</b></div>
 <div class="dpn"><input id="dpnn" maxlength="${DRILL_MAX.name}" value="${esc(n.name)}" placeholder="Název cvičení" autocomplete="off">

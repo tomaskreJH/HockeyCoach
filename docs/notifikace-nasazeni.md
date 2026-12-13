@@ -1,6 +1,6 @@
 # 🔔 Notifikace – nasazení a vypnutí (v22.51)
 
-Stav: kód je v betě (commit „v22.51“). **Nic neběží, dokud neuděláš kroky 1–6.** Bez kroku 1 (pravidla) aplikace zařízení nezapíše, bez kroku 4 (funkce) nic neodejde, a bez kroku 6 je celý systém VYPNUTÝ (chybějící `settings/notif` = vypnuto).
+Stav 13. 12. 2026: **vše nasazeno a zapnuto** (pravidla v22.61, 6 funkcí, VAPID, rozpočet). Další nasazení dělá AI sama: `~/ai-pravidla/nastaveni/firebase/README.md`. Původní ruční postup níže ponechán pro případ obnovy. Bez kroku 1 (pravidla) aplikace zařízení nezapíše, bez kroku 4 (funkce) nic neodejde, a bez kroku 6 je celý systém VYPNUTÝ (chybějící `settings/notif` = vypnuto).
 
 ## Co se posílá (a nic jiného)
 1. **❌🕒 Zrušení / změna času** (zrušení, obnovení, změna data, začátku, konce tréninku nebo srazu) – jen členům, kteří jsou na události ✅ Jdu nebo ❓ Nejsem jistý, jen pro události do 30 dní.

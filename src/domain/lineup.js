@@ -1,6 +1,6 @@
 // Doména sestavy: příprava zápasu, náhradnice, způsobilost ke spuštění živého zápisu.
 import {COLS} from "../config/constants.js";
-import {activeId, compactRot, isG, nomOf, pl, pri, slotIds, stOf} from "../core/selectors.js";
+import {activeId, compactRot, isG, luPlayers, nomOf, pl, pri, slotIds, stOf} from "../core/selectors.js";
 import {S} from "../core/state.js";
 
 export function benchOrder(){const used=new Set(Object.values((S.def||{}).lu||{})),un=S.pl.filter(p=>stOf(p)!=="end"&&!used.has(p.id)),ids=un.map(p=>p.id),st=((S.def||{}).bn||[]).filter(id=>ids.includes(id)),rest=un.filter(p=>!st.includes(p.id)).sort((x,y)=>pri(x)-pri(y)||x.name.localeCompare(y.name,"cs")).map(p=>p.id);return[...st,...rest]}
@@ -27,6 +27,15 @@ export function benchM(m){const nom=nomOf(m),used=new Set(Object.values(m.lineup
 export function lineupVisible(m){return !!(m&&m.luOk&&Object.values(m.lineup||{}).some(Boolean)&&!(m.cancelled&&typeof m.cancelled==="object"))}
 // Přihlášky na zápas (ids = hráčky s odpovědí Jdu): počet brankářek a bruslařek a zda stačí na nominaci (min. 1 + 5)
 export function signupState(ids){const P=(ids||[]).map(pl).filter(Boolean),gk=P.filter(isG).length,sk=P.length-gk;return{gk,sk,ok:gk>=1&&sk>=5,txt:`Přihlášky: ${gk} brankářka, ${sk} bruslařek (na nominaci potřeba min. 1 + 5)`}}
+// Odhlášení po nominaci: hráčka z nominace / sestavy, jejíž odpověď na zápas už není „Jdu“ (❌ Nejdu, ❓ Nejsem jistý).
+// Jen před zahájením zápasu; po zahájení a v uzavřeném zápase se nominace nemění (statistiky, platby). Hráčka bez záznamu zůstává.
+export function outOfMatch(m,at){if(!m||m.live||m.closed)return[];const A=(at||[]).filter(a=>a.eid===m.id),yes=new Set(A.filter(a=>a.st==="yes").map(a=>a.pid)),off=new Set(A.filter(a=>a.st!=="yes").map(a=>a.pid));
+return[...new Set([...nomOf(m),...luPlayers(m.lineup)])].filter(id=>off.has(id)&&!yes.has(id))}
+// Zápas bez odhlášených hráček (nominace, sestava, brankářka gk, pořadí náhradnic bn). Změna sestavy zruší její uzavření (luOk) –
+// trenér ji zkontroluje a uzavře znovu (stejně jako při ruční změně). Bez odhlášených vrací stejný objekt.
+export function pruneOut(m,at){const out=outOfMatch(m,at);if(!out.length)return m;const keep=id=>!out.includes(id),lu={...(m.lineup||{})},n={...m,nom:nomOf(m).filter(keep)};
+let hit=false;Object.keys(lu).forEach(k=>{if(!keep(lu[k])){delete lu[k];hit=true}});n.lineup=compactRot(lu);
+if(n.gk&&!keep(n.gk))delete n.gk;if(Array.isArray(n.bn))n.bn=n.bn.filter(keep);if(hit)n.luOk=false;return n}
 export function readiness(m){const nom=nomOf(m),lu=m.lineup||{},gk=nom.filter(i=>pl(i)&&isG(pl(i))).length,sk=nom.filter(i=>pl(i)&&!isG(pl(i))).length;
 const miss=[...COLS.filter(c=>!lu["1"+c]||!nom.includes(lu["1"+c])),...(lu.G1&&nom.includes(lu.G1)?[]:["brankářka"])],done=miss.length===0;
 return{nom:{ok:gk>=1&&sk>=5,txt:`Nominace: ${gk} brankářka, ${sk} bruslařek (potřeba min. 1 + 5)`},lu:{done,ok:done&&!!m.luOk,txt:!done?"Sestava: v 1. pětce chybí "+miss.join(", "):(m.luOk?"Sestava uzavřena":"Sestava je hotová, ale ještě není uzavřená")}}}

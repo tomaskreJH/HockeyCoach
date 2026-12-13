@@ -14,7 +14,7 @@ import {JOIN_COLL, openJoins} from "../domain/join-requests.js";
 import {SEEN_COLL} from "../domain/presence.js";
 import {ROLE_KEYS, ROLE_VER, keepsManager, permDoc, roleLabel} from "../domain/permissions.js";
 import {signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {collection as fsCol, deleteDoc, doc as fsDoc, getDocs, setDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {clearIndexedDbPersistence, collection as fsCol, deleteDoc, doc as fsDoc, getDocs, setDoc, terminate} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // ===== Hlavní logika =====
 // C = kontext ze storage.js: data, konstanty kolekcí a rolí, stav účtu jako funkce (user(), role(), pid(), tid(), cash(), stored(), pv(), real(), fs(), auth())
@@ -111,7 +111,11 @@ export function cfgApi(C) {
   const logout = async () => {
     pvWrite(null);
     if (C.notifLeave) { try { await Promise.race([C.notifLeave(), new Promise(r => setTimeout(r, 2500))]); } catch (e) { /* offline */ } }
-    await signOut(C.auth()); location.reload();
+    await signOut(C.auth());
+    // Sdílený telefon: smazat offline kopii databáze a uložená čísla účtů, aby po odhlášení nezůstala data týmu
+    try { await terminate(C.fs()); await clearIndexedDbPersistence(C.fs()); } catch (e) { /* jiná otevřená karta drží databázi */ }
+    try { localStorage.removeItem("hk-acc-seen"); } catch (e) { /* soukromý režim */ }
+    location.reload();
   };
   // Počty dokumentů ve vybraném souboru zálohy (náhled před obnovou)
   const backupCounts = obj => { const d = (obj && obj.data) || {}; return [...COLL, ...FETCH].map(c => [c, Object.keys(d[c] || {}).length]); };

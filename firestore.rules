@@ -17,14 +17,14 @@ service cloud.firestore {
     // Hostující (role host, hráčka 🎟 z jiného týmu): vidí jen sebe – vlastní hráčku, docházku, předpisy a veřejné dokumenty evpub / lineuppub.
     // isTeam = člen týmu kromě hostujícího; všechna čtení týmových kolekcí jsou jen pro isTeam().
     function isHost() { return isMember() && role() == 'host'; }
-    function isTeam() { return isMember() && role() != 'host'; }
+    function isTeam() { return isMember() && role() in ['manager', 'trener', 'asistent', 'hracka']; }
     // Správce pokladny: manager, nebo člen s příznakem cash (pokladník); hostující nikdy
-    function isCash() { return isMember() && (role() == 'manager' || (role() != 'host' && get(memberPath()).data.get('cash', false) == true)); }
+    function isCash() { return isMember() && (role() == 'manager' || (isTeam() && get(memberPath()).data.get('cash', false) == true)); }
     // Hráčka (i hostující) smí zapisovat jen tehdy, když ji manager (nebo pokladník) propojil s hráčkou v soupisce (pole pid)
-    function isPlayer() { return isMember() && role() in ['hracka', 'host'] && get(memberPath()).data.pid is string; }
+    function isPlayer() { return isMember() && role() in ['hracka', 'host'] && get(memberPath()).data.pid is string && get(memberPath()).data.pid.size() > 0; }
     function myPid() { return get(memberPath()).data.pid; }
     // Předpis patří přihlášenému členovi (mid = jeho pid nebo tid)
-    function ownsMid(mid) { return isMember() && (get(memberPath()).data.get('pid', '') == mid || get(memberPath()).data.get('tid', '') == mid); }
+    function ownsMid(mid) { return isMember() && mid is string && mid.size() > 0 && (get(memberPath()).data.get('pid', '') == mid || get(memberPath()).data.get('tid', '') == mid); }
     // ===== Práva po modulech (matice settings/perm) =====
     // Role pro matici = uložená role (po převodu); stará hodnota se v matici nenajde, takže nedává žádné právo.
     function myRole() { return role(); }
