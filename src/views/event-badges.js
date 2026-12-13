@@ -69,7 +69,7 @@ export function ensureTrainStatus(evs) {
       const got = await Promise.all(part.map(e => Promise.all([readOne(TRPLAN_COLL, e.id), readOne(TRLIVE_COLL, e.id), readOne(TREVAL_COLL, e.id)])));
       part.forEach((e, j) => {
         const [p, l, v] = got[j];
-        T.st[e.id] = trainState(p, l, v); T.at[e.id] = Date.now(); T.old[e.id] = e.date; T.busy.delete(e.id);
+        T.st[e.id] = trainState(p, l, v, e.date, td()); T.at[e.id] = Date.now(); T.old[e.id] = e.date; T.busy.delete(e.id);
       });
       lsSave();
       if (S.tab === "ev" && !S.evid && !S.evf) render();
@@ -101,7 +101,9 @@ function trainLine(e) {
   const s = S.trs && S.trs.st ? S.trs.st[e.id] : null;
   if (!s) return "";
   const plan = s.plan ? tag("📋 plán", "var(--ok)") : tag("📋 bez plánu", "var(--mu)");
-  const live = s.live === "end" ? tag("⏱ uzavřen", "var(--ok)") : s.live ? tag("⏱ probíhá", "var(--wa)") : s.plan ? tag("⏱ nespuštěn", "var(--mu)") : "";
+  // „probíhá“ jen v den události; starší běžící hodiny (i uložené před opravou) jsou „neukončen“
+  const day = String(e.date || "") === td();
+  const live = s.live === "end" ? tag("⏱ uzavřen", "var(--ok)") : s.live && (!day || s.live === "stale") ? tag("⏱ neukončen", "var(--no)") : s.live ? tag("⏱ probíhá", "var(--wa)") : s.plan ? tag("⏱ nespuštěn", "var(--mu)") : "";
   const ev = s.rated ? tag(`⭐ ohodnoceno ${s.rated}`, "var(--ok)") : tag("⭐ bez hodnocení", "var(--mu)");
   return [plan, live, ev].filter(Boolean).join(" ");
 }

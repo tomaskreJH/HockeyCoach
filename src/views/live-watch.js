@@ -7,7 +7,8 @@
 // ===== Importy =====
 import {TEAM_NAME} from "../config/team-config.js";
 import {S} from "../core/state.js";
-import {cd, esc} from "../core/utils.js";
+import {cd, esc, td} from "../core/utils.js";
+import {isLive} from "../domain/home-summary.js";
 import {perLabel} from "../domain/timeline.js";
 import {watchClock, watchFeed, watchScore} from "../domain/watch-feed.js";
 import {render} from "./shell.js";
@@ -77,7 +78,7 @@ function bind(a) {
 
 // ===== Export =====
 // Je zápas id stále živý (zahájený živý zápis, neuzavřený)? Jinak náhled nemá co ukázat
-export const watchable = id => { const m = (S.ma || []).find(x => x.id === id); return !!(m && m.live && !m.closed); };
+export const watchable = id => isLive((S.ma || []).find(x => x.id === id), td());
 // Vykreslení náhledu běžícího zápasu S.hw do kontejneru a (volá home-view.js, když watchable(S.hw))
 export function liveWatchView(a) {
   const m = (S.ma || []).find(x => x.id === S.hw);

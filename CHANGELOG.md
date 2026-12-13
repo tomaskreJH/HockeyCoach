@@ -2,6 +2,19 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.63.1 (13. 12. 2026) – 🔧 Oprava: starý „běžící“ zápas a trénink bez konce
+> **Nasazení – kanál 🧪 BETA:** commit „v22.63.1“ do větve **`beta`**. firestore.rules, data i Cloud Functions beze změny (data se nemění, uzavření zápasu se nespouští). Cache `hokej-beta-v173`. 🔒 Vyžadovat verzi: ne.
+
+**Pro trenéra**
+- **🔴 Zápas právě běží** (🏠 Domů) a náhled zápasu ukážou jen zápas dnes nebo včera, který je zahájený, neuzavřený a bez ⏹ Konec. Starý zápas, který zůstal otevřený, už banner nezabírá.
+- **⚠️ neuzavřen** u zápasu v seznamu Zápasů: zápas byl zahájen, ale není uzavřen a neběží. Uzavřeš ho v detailu (Uzavření zápasu); data se nemění.
+- **⏱ probíhá** u tréninku jen v den události; starší běžící trénink ukáže **⏱ neukončen**.
+
+**Technické**
+- `domain/home-summary.js`: `isLive(m, today)`, `liveMatch(ma, today)` (bez pole `ended`); `watchable` a `live-view.js` používají `isLive`.
+- `domain/event-status.js`: `trainState(plan, live, ev, evDate, today)` vrací `live: "stale"` pro běžící hodiny mimo den události.
+- Testy: `tests/home-summary.test.js` (liveMatch), nový `tests/event-status.test.js` (trainState).
+
 ## v22.63 (13. 12. 2026) – 📝 Trénink bez přípravy: zpětný zápis textem a rychlá paleta
 > **Nasazení – kanál 🧪 BETA:** commit „v22.63“ do větve **`beta`**. firestore.rules, data i Cloud Functions beze změny. Cache `hokej-beta-v172`. 🔒 Vyžadovat verzi: ne.
 
