@@ -40,8 +40,8 @@ import {notifApi} from "./notif-api.js";
 import {meterReset, meterView, readNote, snapMeter, startNote} from "./meter-store.js";
 import {FIREBASE_CONFIG} from "./firebase-config.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {GoogleAuthProvider, getAuth, getRedirectResult, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {collection as fsCol, deleteDoc, deleteField, doc as fsDoc, getDoc, getDocFromCache, getDocs, getDocsFromCache, getDocsFromServer, initializeFirestore, onSnapshot, persistentLocalCache, persistentMultipleTabManager, query, runTransaction, serverTimestamp, setDoc, where, writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {GoogleAuthProvider, connectAuthEmulator, getAuth, getRedirectResult, onAuthStateChanged, signInWithCredential, signInWithPopup, signInWithRedirect, signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {collection as fsCol, deleteDoc, deleteField, doc as fsDoc, getDoc, getDocFromCache, getDocs, getDocsFromCache, getDocsFromServer, connectFirestoreEmulator, initializeFirestore, onSnapshot, persistentLocalCache, persistentMultipleTabManager, query, runTransaction, serverTimestamp, setDoc, where, writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // ===== Konstanty a stav =====
 const VERSION = APP_LABEL + (IS_BETA ? " · 🧪 beta" : "");             // číslo verze je jen v core/app-version.js; v betě se štítkem kanálu
@@ -542,11 +542,16 @@ const db = {
 };
 
 // ===== Přihlášení a role =====
+// Automatický test v emulátoru: jen na localhost s ?emu=e-mail; data i přihlášení jdou do místního emulátoru
+// (zkušební projekt demo-…), nikdy do ostrého projektu. Mimo localhost se nic nemění.
+const EMU = typeof location !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? new URLSearchParams(location.search).get("emu") : null;
 function initFirebase() {
-  const app = initializeApp(FIREBASE_CONFIG);
+  const app = initializeApp(EMU ? {...FIREBASE_CONFIG, projectId: "demo-hockeycoach"} : FIREBASE_CONFIG);
   auth = getAuth(app);
+  if (EMU) connectAuthEmulator(auth, "http://127.0.0.1:9099", {disableWarnings: true});
   // Offline paměť: aplikace funguje i bez signálu (hala), změny se odešlou po připojení
   fs = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()}), ignoreUndefinedProperties: true});
+  if (EMU) connectFirestoreEmulator(fs, "127.0.0.1", 8080);
 }
 // Celoobrazovková hláška s tlačítky; vrací id stisknutého tlačítka
 function screen(title, text, btns) {
@@ -559,6 +564,8 @@ function screen(title, text, btns) {
 }
 const authUser = () => new Promise(res => { const un = onAuthStateChanged(auth, u => { un(); res(u); }); });
 async function doLogin() {
+  // emulátor přijme nepodepsaný testovací účet Google (ostrý projekt by ho odmítl)
+  if (EMU) return (await signInWithCredential(auth, GoogleAuthProvider.credential(JSON.stringify({sub: EMU, email: EMU, email_verified: true})))).user;
   const prov = new GoogleAuthProvider();
   prov.setCustomParameters({prompt: "select_account"});
   try { return (await signInWithPopup(auth, prov)).user; }

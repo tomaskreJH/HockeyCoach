@@ -17,7 +17,7 @@ const only = process.argv.slice(2).filter((a, k, all) => !a.startsWith("--") && 
 // Jedna role v samostatném procesu (souběžně); výsledek {role, steps, errors}
 function runRole(role) {
   return new Promise(res => {
-    const p = spawn(process.execPath, ["--import", "./tests/smoke/smoke-env.mjs", "tests/smoke/smoke-role.mjs", role, dir], {cwd: ROOT, env: beta ? {...process.env, SMOKE_URL: "https://hockeycoach.test/beta/"} : process.env});
+    const p = spawn(process.execPath, ["--no-deprecation", "--import", "./tests/smoke/smoke-env.mjs", "tests/smoke/smoke-role.mjs", role, dir], {cwd: ROOT, env: beta ? {...process.env, SMOKE_URL: "https://hockeycoach.test/beta/"} : process.env});
     let out = "", err = "";
     const kill = setTimeout(() => p.kill(), 90000);
     p.stdout.on("data", d => { out += d; });

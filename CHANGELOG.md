@@ -2,6 +2,14 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.62 (13. 12. 2026) – 🧪 Automatický průchod aplikací v emulátoru
+> **Nasazení – kanál 🧪 BETA:** commit „v22.62“ do větve **`beta`**. firestore.rules, data i Cloud Functions beze změny. Cache `hokej-beta-v170`. 🔒 Vyžadovat verzi: ne.
+
+**Pro vývoj** (uživatelé nic nepoznají)
+- `npm run e2e`: spustí místní emulátor Firebase s pravidly `firestore.rules`, naplní zkušební tým a ve skutečném prohlížeči projde přihlášení všech rolí a odhlášení hráčky po nominaci (kap. 63). Nahrazuje ruční test.
+- Aplikace se k emulátoru připojí jen na `localhost` s parametrem `?emu=` (zkušební projekt `demo-…`); na webu se nic nemění.
+- Kouřový test nehlásí varování novějšího Node.js jako chybu; aktualizovaná vývojová závislost (bezpečnostní oprava).
+
 ## v22.61 (13. 12. 2026) – 🏒 Odhlášená hráčka zmizí z nominace i sestavy + bezpečnostní opravy
 > **Nasazení – kanál 🧪 BETA:** commit „v22.61“ do větve **`beta`**. **firestore.rules publikovat ručně** (zúžení pomocných funkcí rolí; stabilní verze ho snese), data beze změny, Cloud Functions beze změny. Cache `hokej-beta-v169`. 🔒 Vyžadovat verzi: ne. Test: kap. 63.
 

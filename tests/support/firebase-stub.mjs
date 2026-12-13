@@ -16,12 +16,12 @@ export const initializeApp = none;
 
 // ===== firebase-auth =====
 export class GoogleAuthProvider { setCustomParameters() {} }
-export const getAuth = none, getRedirectResult = later, signInWithPopup = later, signInWithRedirect = later, signOut = later;
+export const getAuth = none, getRedirectResult = later, signInWithPopup = later, signInWithRedirect = later, signOut = later, signInWithCredential = later, connectAuthEmulator = none;
 // Přihlášení: jen s nastaveným __fb (jinak se odpověď nikdy nevrátí – aplikace čeká na přihlášení)
 export const onAuthStateChanged = (auth, cb) => { const f = fb(); if (f) Promise.resolve().then(() => cb(f.user || null)); return () => {}; };
 
 // ===== firebase-firestore =====
-export const initializeFirestore = none, persistentLocalCache = none, persistentMultipleTabManager = none, terminate = none, clearIndexedDbPersistence = none;
+export const initializeFirestore = none, persistentLocalCache = none, persistentMultipleTabManager = none, terminate = none, clearIndexedDbPersistence = none, connectFirestoreEmulator = none;
 // Dotaz: kolekce a podmínky where (==, >=, <); poslech a čtení dotazu vrátí jen odpovídající dokumenty
 export const where = (f, op, v) => ({f, op, v});
 export const query = (ref, ...w) => ({c: ref && ref.c, w});
