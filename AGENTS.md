@@ -54,7 +54,8 @@ Do projektu se kopíruje celý tento soubor mezi značky `VP:START` / `VP:END` v
 - Soubory celé, bez zkracování (`// ... zbytek ...` zakázáno). Žádné ZIP ani pokyny „najdi a nahraď“ pro uživatele.
 - Každá verze mění najednou: číslo verze (jedno místo v kódu + `package.json`, shodu hlídá test), cache offline aplikace, `CHANGELOG.md` (postup nasazení, Přidáno / Změněno / Opraveno / Beze změny / Ověřeno), řádek verze v `README.md`, `docs/STAV.md`, `docs/plan.md`, `docs/testy-rucni.md`, nápověda v aplikaci při změně ovládání.
 - Neměnit logiku, která s úkolem nesouvisí. Zásah jinde nejdřív ohlásit a zeptat se.
-- **Data a pravidla databáze:** před změnou se zeptat (Gitem nejde vrátit). Data jen přidávat, stará pole mazat o verzi později. Pravidla rozšířit → převést → zúžit. Převod dat = tlačítko s náhledem a zálohou, opakovatelné bez škody. Před nasazením záloha dat.
+- **Pravidla databáze a funkce:** AI je nasazuje sama přihlášeným `firebase` (rozhodnuto 13. 12. 2026): nejdřív záloha zveřejněných pravidel do soukromé složky vlastníka, porovnání se změnou, testy, `firebase deploy --only firestore:rules` / `--only functions`, ověření. Postup a skripty: `~/ai-pravidla/nastaveni/firebase/`.
+- **Data:** před změnou dat (převod, mazání) se zeptat (Gitem nejde vrátit). Data jen přidávat, stará pole mazat o verzi později. Pravidla rozšířit → převést → zúžit. Převod dat = tlačítko s náhledem a zálohou, opakovatelné bez škody. Před nasazením záloha dat.
 - Sdílená data a víc zařízení: **brána verze** (minimální verze klienta, starší klient nezapisuje).
 
 ## 4. Kód a testy
