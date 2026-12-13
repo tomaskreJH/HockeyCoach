@@ -2,6 +2,18 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.63.2 (13. 12. 2026) – 🔧 Trénink, který začal a ještě neskončil, zůstane nahoře
+> **Nasazení – kanál 🧪 BETA:** commit „v22.63.2“ do větve **`beta`**. firestore.rules a Cloud Functions beze změny. Cache `hokej-beta-v174`. 🔒 Vyžadovat verzi: ne.
+
+**Pro trenéra**
+- **Nadcházející akce, která ještě neskončila**, zůstane na 🏠 Domů nahoře, i když začala před chvílí. Konec bere z vyplněného času konce, jinak začátek + obvyklá délka (trénink 60 min, zápas 90 min).
+- **🔴 Právě běží** u živého tréninku se ukáže jen v den tréninku. Starší běžící trénink má ⏱ neukončen.
+
+**Technické**
+- `domain/home-summary.js`: `endMs` a filtr `upcomingEvents` podle konce místo začátku.
+- `views/trlive-view.js`: karta živého tréninku dostává datum akce (`liveCardHtml(eid, date)`).
+- Testy: `tests/home-summary.test.js` (upcomingEvents), e2e `tests/e2e/seed.mjs` a `run.mjs` (krok 7: trénink začal před 30 minutami je na Domů).
+
 ## v22.63.1 (13. 12. 2026) – 🔧 Oprava: starý „běžící“ zápas a trénink bez konce
 > **Nasazení – kanál 🧪 BETA:** commit „v22.63.1“ do větve **`beta`**. firestore.rules, data i Cloud Functions beze změny (data se nemění, uzavření zápasu se nespouští). Cache `hokej-beta-v173`. 🔒 Vyžadovat verzi: ne.
 

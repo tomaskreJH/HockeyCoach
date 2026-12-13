@@ -128,6 +128,16 @@ test("liveMatch (v22.63.1): běží jen zahájený neuzavřený zápas bez ⏹ K
   assert.equal(isOpenLive({date: OLD, live: {per: 3}}, T), false);
 });
 
+test("upcomingEvents (v22.63.2): akce, která začala před 30 minutami a ještě neskončila, zůstane nahoře; skončená zmizí", () => {
+  const T = "2026-10-21", now = new Date(T + "T10:30:00").getTime();
+  const items = homeItems([{id: "bezk", date: T, time: "10:00", title: "Trénink"}, {id: "skonc", date: T, time: "09:00", end: "10:15"}], []);
+  assert.deepEqual(upcomingEvents(items, [], "", now, T).map(e => e.id), ["bezk"]);
+  // konec ve stejný čas jako začátek (překlep) = obvyklá délka, ne celý den
+  const same = homeItems([{id: "stejny", date: T, time: "10:00", end: "10:00"}], []);
+  assert.deepEqual(upcomingEvents(same, [], "", new Date(T + "T11:30:00").getTime(), T).map(e => e.id), []);
+  assert.deepEqual(upcomingEvents(same, [], "", new Date(T + "T10:30:00").getTime(), T).map(e => e.id), ["stejny"]);
+});
+
 test("goingSplit (v22.13): přihlášené hráčky v poli a brankářky; realizační tým, jiná událost a jiné odpovědi se nepočítají", () => {
   const P = [{id: "p1", pos: "Útočnice"}, {id: "p2", pos: "Obránkyně"}, {id: "g1", pos: "Brankářka"}, {id: "p3"}];
   const at = [{eid: "e", pid: "p1", st: "yes"}, {eid: "e", pid: "p2", st: "yes"}, {eid: "e", pid: "g1", st: "yes"}, {eid: "e", pid: "p3", st: "no"},

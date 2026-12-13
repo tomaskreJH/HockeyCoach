@@ -1,19 +1,16 @@
 # STATUS – HockeyCoach
 
 ## Co se udělalo
-- v22.63.1 (beta): oprava starého „běžícího“ zápasu a tréninku.
-  - 🔴 banner „Zápas právě běží“ (Domů) a náhled zápasu jen pro zápas dnes nebo včera, zahájený, neuzavřený a bez ⏹ Konec (`isLive` v `domain/home-summary.js`).
-  - Zápasy: starý neuzavřený zápas má ⚠️ neuzavřen a jeho tlačítko „Pokračovat v živém zápisu“ se nezobrazí (místo něj hláška).
-  - Tréninky: ⏱ probíhá jen v den události, jinak ⏱ neukončen (`trainState`, `views/event-badges.js`).
-  - Data a pravidla Firestore beze změny; uzavření zápasu se nespouští.
-- Commit `5c8186a` na `beta`; PR #26 (beta → main) popis doplněn o v22.63.1. Nasazení na beta v době zápisu běželo (GitHub Actions `in_progress`) – ověřit web bety.
-- Ověřeno: `npm test` 710/710 (nové testy `liveMatch`, `trainState`, verze), `npm run smoke` (8 rolí bez chyb), `npm run e2e` (bez chyb v konzoli).
+- v22.63.2 (beta): trénink, který začal a ještě neskončil, zůstane na 🏠 Domů nahoře (konec = zadaný čas konce, jinak začátek + 60 min; zápas 90 min). Karta živého tréninku „🔴 Právě běží“ se ukáže jen v den tréninku, jinak „⏱ neukončen“.
+- v22.63.1 (beta, commit 5c8186a): oprava starého běžícího zápasu a tréninku (banner jen dnes/včera, ⚠️ neuzavřen v Zápasech, ⏱ probíhá jen v den události). Po ⏹ Konec jde živý zápis pořád otevřít.
+- Ověřeno: `npm test` 711/711, `npm run smoke` (8 rolí bez chyb), `npm run e2e` 18/18 (včetně kroku 7: trénink začal před 30 minutami je na Domů). Kontrola `kontrolor` (1 kolo): nalezen překlep konce = začátku (akce by trvala celý den), opraveno a otestováno. Známé omezení: akce začatá o půlnoci zmizí z Domů po půlnoci (zapsat do Zásobníku nápadů).
+- Pozn.: krok 6 e2e (statistika) čeká na 2 tréninky, protože seed teď obsahuje i dnešní trénink tr1.
 
 ## Změněné soubory
 - Nové: `tests/event-status.test.js`
-- Upravené: `src/domain/home-summary.js`, `src/domain/event-status.js`, `src/views/home-view.js`, `src/views/live-watch.js`, `src/views/live-view.js`, `src/views/matches.js`, `src/views/event-badges.js`, `src/core/app-version.js`, `sw.js`, `package.json`, `package-lock.json`, `tests/home-summary.test.js`, `tests/notif.test.js`, `CHANGELOG.md`, `README.md`, `docs/STAV.md`, `STATUS.md`
+- Upravené: `src/domain/home-summary.js`, `src/views/trlive-view.js`, `src/views/trplan-view.js`, `src/core/app-version.js`, `sw.js`, `package.json`, `package-lock.json`, `tests/home-summary.test.js`, `tests/notif.test.js`, `tests/e2e/seed.mjs`, `tests/e2e/run.mjs`, `CHANGELOG.md`, `README.md`, `docs/STAV.md`, `STATUS.md`
 
 ## Další krok
-1. Tomáš ověří na betě: 🔴 banner už nevisí u včerejšího zápasu, v Zápasech je ⚠️ neuzavřen, tréninky mají ⏱ neukončen.
-2. PR #26 (beta → main, v22.63) obsahuje i v22.63.1 po nasazení na beta; schválení je na Tomášovi.
-3. Známé nedořešené: karta živého tréninku (`views/trlive-view.js`, „🔴 Právě běží“) ještě neřeší den události. Po ⏹ Konec zápasu banner a náhled zmizí, ale živý zápis jde pořád otevřít (⋯ → zrušit konec); jinak oprava zápisu v detailu zápasu (✏️ Opravit zápis).
+1. Tomáš ověří na betě: trénink, který začal před chvílí, je na Domů nahoře; u tréninku z jiného dne je ⏱ neukončen.
+2. Oprava historických dat (trplan/tract) NEZAPSÁNA. Návrh a inventář: `AI_TOM/hockeycoach/oprava-treninku-inventar-2026-12-13.md`. Čeká na Tomášovo „ano“ v chatu (zápis do produkční databáze).
+3. PR #26 (beta → main, v22.63) obsahuje i v22.63.1 a v22.63.2; schválení je na Tomášovi.

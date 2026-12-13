@@ -128,7 +128,13 @@ try {
   await tr.waitForTimeout(600);
   await tap(tr, "[data-stv=\"t\"]");
   await tr.waitForTimeout(1200);
-  ok(/Tréninků v období: 1\b/.test(await text(tr)), "statistika Tréninku vidí zpětně zapsaný trénink");
+  // v22.63.2: seed přidal dnešní trénink tr1 (kvůli kroku 7), statistika počítá oba: včerejší zpětně zapsaný a dnešní
+  ok(/Tréninků v období: 2\b/.test(await text(tr)), "statistika Tréninku vidí zpětně zapsaný trénink");
+  // ===== 7. Trénink, který začal před 30 minutami a nemá konec, je pořád na Domů (v22.63.2) =====
+  step = "běžící trénink na Domů";
+  await home(tr);
+  await tr.waitForTimeout(800);
+  ok(/Trénink běží/.test(await text(tr)), "trenér: trénink začal před 30 minutami je pořád na Domů");
   ok(!denied([...S.manager.errs, ...S.trener.errs, ...S.hrackaA.errs, ...S.hrackaB.errs, ...S.host.errs]).length, "během testu žádné odmítnutí databází");
   const other = Object.values(S).flatMap(s => s.errs).filter(e => !/permission|insufficient|favicon/i.test(e));
   ok(!other.length, `chyby v konzoli: ${other.length} ${other.slice(0, 3).join(" | ")}`);

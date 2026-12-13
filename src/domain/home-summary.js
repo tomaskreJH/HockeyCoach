@@ -20,6 +20,13 @@ const p2 = n => String(n).padStart(2, "0");
 const iso = d => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
 // Okamžik začátku události v ms (bez času = začátek dne)
 const startMs = e => new Date(e.date + "T" + (/^\d{1,2}:\d{2}$/.test(e.time || "") ? e.time.padStart(5, "0") : "00:00")).getTime();
+// Konec akce v ms (v22.63.2): zadaný konec; konec před začátkem = přes půlnoc; konec = začátek nebo bez konce začátek + obvyklá délka (trénink 60, zápas 90 min)
+const endMs = e => {
+  const s = startMs(e), dflt = s + (e.type === "match" ? 90 : 60) * 60000;
+  if (!/^\d{1,2}:\d{2}$/.test(e.end || "")) return dflt;
+  const t = new Date(e.date + "T" + e.end.padStart(5, "0")).getTime();
+  return t === s ? dflt : t > s ? t : t + DAY_MS;
+};
 const byStart = (a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""));
 
 // ===== Události =====
@@ -85,7 +92,7 @@ export function seriesVs(ma, opp, day) {
 // Každá s mojí odpovědí, počtem „Jdu“ a uzavřením přihlašování (po termínu nebo zahájený zápas).
 export function upcomingEvents(items, at, mid, now, today, n = DAYS_AHEAD) {
   const {from, to} = daysRange(today, n);
-  const ahead = e => e.date > today || !e.time || startMs(e) >= now;
+  const ahead = e => e.date > today || !e.time || endMs(e) > now;
   return (items || []).filter(e => e.date >= from && e.date <= to && ahead(e) && !e.closed && !e.live).sort(byStart).map(e => ({
     ...e, ans: myAnswer(at, e.id, mid), going: goingCount(at, e.id), locked: regClosed(e, now, today), past: false
   }));
