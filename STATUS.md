@@ -6,6 +6,7 @@
   - Zápasy: starý neuzavřený zápas má ⚠️ neuzavřen a jeho tlačítko „Pokračovat v živém zápisu“ se nezobrazí (místo něj hláška).
   - Tréninky: ⏱ probíhá jen v den události, jinak ⏱ neukončen (`trainState`, `views/event-badges.js`).
   - Data a pravidla Firestore beze změny; uzavření zápasu se nespouští.
+- Commit `5c8186a` na `beta`; PR #26 (beta → main) popis doplněn o v22.63.1. Nasazení na beta v době zápisu běželo (GitHub Actions `in_progress`) – ověřit web bety.
 - Ověřeno: `npm test` 710/710 (nové testy `liveMatch`, `trainState`, verze), `npm run smoke` (8 rolí bez chyb), `npm run e2e` (bez chyb v konzoli).
 
 ## Změněné soubory
