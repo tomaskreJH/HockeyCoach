@@ -2,6 +2,12 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.62.1 (13. 12. 2026) – 🧪 Automatický průchod aplikací funguje
+> **Nasazení – kanál 🧪 BETA:** commit „v22.62.1“ do `beta`. Pravidla, data, funkce beze změny. Cache `hokej-beta-v171`.
+
+- `npm run e2e` prošel celý (12 kontrol): 5 rolí se načte bez odmítnutí databází, odhlášení Anny a Báry po nominaci, návrat Anny, nominace 6 → 5, žádné chyby v konzoli. Nahrazuje ruční test kap. 63 (kroky 1–5).
+- Emulátor databáze na portu 8085 (8080 obsazuje jiný program); potřebuje Javu 21+ (na PC `~/nastroje`).
+
 ## v22.62 (13. 12. 2026) – 🧪 Automatický průchod aplikací v emulátoru
 > **Nasazení – kanál 🧪 BETA:** commit „v22.62“ do větve **`beta`**. firestore.rules, data i Cloud Functions beze změny. Cache `hokej-beta-v170`. 🔒 Vyžadovat verzi: ne.
 

@@ -551,7 +551,7 @@ function initFirebase() {
   if (EMU) connectAuthEmulator(auth, "http://127.0.0.1:9099", {disableWarnings: true});
   // Offline paměť: aplikace funguje i bez signálu (hala), změny se odešlou po připojení
   fs = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()}), ignoreUndefinedProperties: true});
-  if (EMU) connectFirestoreEmulator(fs, "127.0.0.1", 8080);
+  if (EMU) connectFirestoreEmulator(fs, "127.0.0.1", 8085);
 }
 // Celoobrazovková hláška s tlačítky; vrací id stisknutého tlačítka
 function screen(title, text, btns) {

@@ -1,1 +1,4 @@
 node_modules/
+
+# emulátor Firebase (npm run e2e)
+*-debug.log
