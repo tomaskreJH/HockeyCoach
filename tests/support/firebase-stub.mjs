@@ -21,7 +21,7 @@ export const getAuth = none, getRedirectResult = later, signInWithPopup = later,
 export const onAuthStateChanged = (auth, cb) => { const f = fb(); if (f) Promise.resolve().then(() => cb(f.user || null)); return () => {}; };
 
 // ===== firebase-firestore =====
-export const initializeFirestore = none, persistentLocalCache = none, persistentMultipleTabManager = none;
+export const initializeFirestore = none, persistentLocalCache = none, persistentMultipleTabManager = none, terminate = none, clearIndexedDbPersistence = none;
 // Dotaz: kolekce a podmínky where (==, >=, <); poslech a čtení dotazu vrátí jen odpovídající dokumenty
 export const where = (f, op, v) => ({f, op, v});
 export const query = (ref, ...w) => ({c: ref && ref.c, w});

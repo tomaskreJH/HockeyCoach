@@ -5,7 +5,7 @@ import {PG, capName, compactRot, nomOf, pl, pn, pri, stOf} from "../core/selecto
 import {makeDrag} from "../core/drag.js";
 import {S} from "../core/state.js";
 import {clone, esc, toast} from "../core/utils.js";
-import {benchM, syncLive} from "../domain/lineup.js";
+import {benchM, outOfMatch, syncLive} from "../domain/lineup.js";
 import {el_} from "../domain/live-engine.js";
 import {modal} from "./modal.js";
 
@@ -29,6 +29,7 @@ const info=b=>b.dataset.bn?{t:"b",id:b.dataset.bn}:b.dataset.on?{t:"o",id:b.data
 const drop=(s,t)=>{if(!t)return;const m=cur(),n=clone(m);n.lineup=n.lineup||{};let nom=nomOf(n).slice(),B=benchM(n);const lu=n.lineup,lock=!!n.live,lu0=JSON.stringify(n.lineup),nom0=JSON.stringify(nom);
 const outT=t.t==="o"||(t.t==="z"&&t.z==="o");
 if((s.t==="o"||outT)&&lock)return toast("Nominace je po zahájení zápasu uzamčena");
+if(s.t==="o"&&outOfMatch({...n,nom:[s.id]},S.at).length)return toast("Hráčka je odhlášená – nejdřív změň její odpověď na ✅ Jdu");
 const un=id=>{nom=nom.filter(x=>x!==id);Object.keys(lu).forEach(k=>{if(lu[k]===id)delete lu[k]});if(n.gk===id)delete n.gk;B=B.filter(x=>x!==id)};
 if(s.t==="s"){const p=lu[s.k];if(!p)return;
  if(t.t==="s"&&t.k!==s.k){const q=lu[t.k];lu[t.k]=p;if(q)lu[s.k]=q;else delete lu[s.k]}

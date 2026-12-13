@@ -63,7 +63,7 @@ export function thumbsHtml(ids, h = 72, done) {
   return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">${L.map((id, i) => {
     const src = imgSrc(id), bad = cache.get(id) === "err";
     return src
-      ? `<img src="${src}" alt="Obrázek ${i + 1}" data-imv="${g}|${i}" style="height:${h}px;max-width:100%;border-radius:8px;border:1px solid var(--bd);cursor:zoom-in;object-fit:cover">`
+      ? `<img src="${esc(src)}" alt="Obrázek ${i + 1}" data-imv="${g}|${i}" style="height:${h}px;max-width:100%;border-radius:8px;border:1px solid var(--bd);cursor:zoom-in;object-fit:cover">`
       : `<div style="height:${h}px;width:${h}px;border-radius:8px;border:1px dashed var(--bd);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mu)">${bad ? "⚠️" : "…"}</div>`;
   }).join("")}</div>`;
 }
@@ -94,7 +94,7 @@ function drawViewer() {
   el.style.cssText = "position:fixed;inset:0;z-index:40;background:#000;overflow:auto;-webkit-overflow-scrolling:touch";
   el.innerHTML = `<button id="imx" style="${btn};top:calc(10px + env(safe-area-inset-top,0px));right:10px">✕</button>
 ${n > 1 ? `<button data-imn="-1" style="${btn};left:8px;top:50%">‹</button><button data-imn="1" style="${btn};right:8px;top:50%">›</button><div style="position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:#fff;z-index:2">${viewer.i + 1} / ${n}</div>` : ""}
-<div style="min-height:100%;display:flex;align-items:center;justify-content:center"><img id="imi" src="${src}" alt="Obrázek cvičení" style="${z ? "width:200%;max-width:none" : "max-width:100%;max-height:100vh;object-fit:contain"};cursor:${z ? "zoom-out" : "zoom-in"}"></div>`;
+<div style="min-height:100%;display:flex;align-items:center;justify-content:center"><img id="imi" src="${esc(src)}" alt="Obrázek cvičení" style="${z ? "width:200%;max-width:none" : "max-width:100%;max-height:100vh;object-fit:contain"};cursor:${z ? "zoom-out" : "zoom-in"}"></div>`;
   el.querySelector("#imx").onclick = closeViewer;
   el.querySelector("#imi").onclick = () => { viewer.zoom = !viewer.zoom; drawViewer(); };
   el.querySelectorAll("[data-imn]").forEach(b => b.onclick = () => { viewer.i = (viewer.i + +b.dataset.imn + n) % n; viewer.zoom = false; drawViewer(); });

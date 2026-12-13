@@ -22,7 +22,7 @@ const str = (v, max) => String(v == null ? "" : v).trim().slice(0, max);
 export const fold = s => String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 // Seznam klíčů jen z povoleného číselníku, bez opakování, v pořadí číselníku
 const keysOf = (v, dict) => { const set = new Set(Array.isArray(v) ? v : []); return Object.keys(dict).filter(k => set.has(k)); };
-const urlOk = u => /^https?:\/\/\S+$/i.test(u);
+const urlOk = u => /^https:\/\/\S+$/i.test(u);   // jen šifrované odkazy
 
 // ===== Kontrola a úprava =====
 // Chyba formuláře (text pro hlášku), nebo null
@@ -35,9 +35,9 @@ export function drillError(x) {
   const dur = Number(d.dur);
   if (!Number.isInteger(dur) || dur < DUR_MIN || dur > DUR_MAX) return "Délka musí být " + DUR_MIN + " až " + DUR_MAX + " min";
   const u = str(d.url, 999);
-  if (u && !urlOk(u)) return "Odkaz na video musí začínat http:// nebo https://";
+  if (u && !urlOk(u)) return "Odkaz na video musí začínat https://";
   const pf = str(d.pdf, 999);
-  if (pf && !urlOk(pf)) return "Odkaz na PDF musí začínat http:// nebo https://";
+  if (pf && !urlOk(pf)) return "Odkaz na PDF musí začínat https://";
   if (Array.isArray(d.img) && d.img.length > IMG_MAX) return "Nejvýš " + IMG_MAX + " obrázky";
   if (d.meas && !UNITS[d.meas.u]) return "Vyber jednotku měření";
   return null;
@@ -121,7 +121,7 @@ export const drillCanDelete = (d, used = 0) => !!(d && d.arch) && !used;
 // v rámečku přehrávače, soubor .mp4 / .webm / .mov přímo v přehrávači, ostatní jen odkazem (otevře se v novém okně)
 export function mediaOf(url) {
   const u = String(url || "").trim();
-  if (!/^https?:\/\//i.test(u)) return null;
+  if (!/^https:\/\//i.test(u)) return null;
   let m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/i.exec(u);
   if (m) return {kind: "yt", src: "https://www.youtube-nocookie.com/embed/" + m[1]};
   m = /drive\.google\.com\/(?:file\/d\/|open\?(?:.*&)?id=|uc\?(?:.*&)?id=)([\w-]{10,})/i.exec(u);

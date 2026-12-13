@@ -131,7 +131,7 @@ ${m ? `<label class="row" style="align-items:center;gap:8px;flex-wrap:nowrap"><i
 function imgFormHtml(E) {
   const kept = E.d.img || [], n = kept.length + E.nw.length;
   loadImgs(kept, redraw);
-  const box = (src, attr) => `<div style="position:relative">${src ? `<img src="${src}" alt="" style="height:84px;border-radius:8px;border:1px solid var(--bd)">` : '<div style="height:84px;width:84px;border:1px dashed var(--bd);border-radius:8px"></div>'}<button class="d" ${attr} style="position:absolute;top:2px;right:2px;padding:2px 8px;min-height:0">✕</button></div>`;
+  const box = (src, attr) => `<div style="position:relative">${src ? `<img src="${esc(src)}" alt="" style="height:84px;border-radius:8px;border:1px solid var(--bd)">` : '<div style="height:84px;width:84px;border:1px dashed var(--bd);border-radius:8px"></div>'}<button class="d" ${attr} style="position:absolute;top:2px;right:2px;padding:2px 8px;min-height:0">✕</button></div>`;
   return `<label>📷 Obrázky (nejvýš ${IMG_MAX}) – nákres nebo fotka tabule, trenér je na stanovišti otevře přes celou obrazovku</label>
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${kept.map(id => box(imgSrc(id), `data-dik="${esc(id)}"`)).join("")}${E.nw.map((x, i) => box(x.d, `data-din="${i}"`)).join("")}</div>
 ${n < IMG_MAX ? `<input id="dfi" type="file" accept="image/*" style="margin-bottom:4px"><div class="mu" style="font-size:12px;margin-bottom:8px">Obrázek se před uložením zmenší (asi 200 kB), takže se rychle načte i na ledě.</div>` : ""}`;

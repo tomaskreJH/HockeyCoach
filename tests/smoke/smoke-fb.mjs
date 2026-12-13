@@ -27,7 +27,7 @@ export const getAuth = none, getRedirectResult = later, signInWithPopup = later,
 export const onAuthStateChanged = (auth, cb) => { Promise.resolve().then(() => cb(fb().user || null)); return () => {}; };
 
 // ===== firebase-firestore =====
-export const initializeFirestore = none, persistentLocalCache = none, persistentMultipleTabManager = none;
+export const initializeFirestore = none, persistentLocalCache = none, persistentMultipleTabManager = none, terminate = none, clearIndexedDbPersistence = none;
 export const collection = (fs, c) => ({c});
 export const doc = (fs, c, id) => ({c, id});
 export const where = (f, op, v) => ({f, op, v});

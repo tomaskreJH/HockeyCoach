@@ -2,6 +2,19 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.61 (13. 12. 2026) – 🏒 Odhlášená hráčka zmizí z nominace i sestavy + bezpečnostní opravy
+> **Nasazení – kanál 🧪 BETA:** commit „v22.61“ do větve **`beta`**. **firestore.rules publikovat ručně** (zúžení pomocných funkcí rolí; stabilní verze ho snese), data beze změny, Cloud Functions beze změny. Cache `hokej-beta-v169`. 🔒 Vyžadovat verzi: ne. Test: kap. 63.
+
+**Opraveno** (nález uživatele 13. 12. 2026)
+- Hráčka, která se po nominaci odhlásí ze zápasu (❌ Nejdu nebo ❓ Nejsem jistý), už nezůstane v nominaci ani v sestavě. Do zahájení zápasu se nominace, sestava, brankářka a pořadí náhradnic počítají jen s hráčkami s odpovědí ✅ Jdu (`domain/lineup.js` – `outOfMatch`, `pruneOut`; `main.js` – `joinMa` po každé změně zápasů i docházky). Platí pro trenéry i pro sestavu, kterou vidí hráčky.
+- Byla-li odhlášená hráčka v sestavě, sestava se odemkne (stejně jako při ruční změně) a trenér ji po kontrole znovu uzavře; v detailu zápasu vidí upozornění „⚠️ Odhlásila se po nominaci: …“. Při první úpravě zápasu se vyčištěná nominace uloží.
+- Když se hráčka před úpravou zápasu znovu přihlásí (✅ Jdu), vrátí se na své původní místo. Po zahájení a v uzavřeném zápase se nominace nemění (statistiky, platby).
+- Odhlášenou hráčku nejde přetažením v sestavě nominovat (hláška: nejdřív změň její odpověď na ✅ Jdu).
+- Bezpečnostní opravy (zobrazení obrázků a odkazů cvičení, vyčištění dat v zařízení po odhlášení, zpřesnění pravidel databáze).
+- Testy: nový `tests/lineup-out.test.js`; `tests/messages.test.js` běží i na Windows (cesta s mezerou).
+
+**Beze změny:** tvar dat, pokladna, živý zápis, trénink, statistiky, Cloud Functions.
+
 ## v22.60 (9. 12. 2026) – 🔔 Žadatelka se dozví, jak žádost o změnu účasti dopadla + pruh žádostí na Domů
 > **Nasazení – kanál 🧪 BETA a `main` (zadání uživatele 9. 12. 2026):** commit „v22.60“. firestore.rules beze změny (publikovat **ne**), data beze změny. **Cloud Functions nasadit ručně** (přibyla `notifyAttDecision`; nasadit je třeba i funkce z v22.58, pokud ještě neběží): `firebase deploy --only functions --project hockeycoach-bb2f3`, postup v `docs/notifikace-nasazeni.md`. Cache `hokej-v168`. 🔒 Vyžadovat verzi: ne.
 

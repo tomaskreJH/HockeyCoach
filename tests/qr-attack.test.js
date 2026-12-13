@@ -32,7 +32,7 @@ function ctx(email, members = MEMBERS) {
   return {
     mail: email, isMember,
     isMgr: isMember && role === "manager",
-    isCash: isMember && (role === "manager" || (role !== "host" && get(m, "cash", false) === true))
+    isCash: isMember && (role === "manager" || (["manager", "trener", "asistent", "hracka"].includes(role) && get(m, "cash", false) === true))
   };
 }
 const codeOk = c => typeof c === "string" && /^[0-9A-F]{4}-[0-9A-F]{4}( [0-9A-F]{4}-[0-9A-F]{4})?$/.test(c);
@@ -74,7 +74,7 @@ const upd = (email, oldD, newD) => cashSettingsUpdate(ctx(email), strip(oldD), s
 // ===== Synchronizace modelu s firestore.rules =====
 test("model odpovídá firestore.rules (klíčové výrazy pravidel beze změny)", () => {
   [
-    "function isCash() { return isMember() && (role() == 'manager' || (role() != 'host' && get(memberPath()).data.get('cash', false) == true)); }",
+    "function isCash() { return isMember() && (role() == 'manager' || (isTeam() && get(memberPath()).data.get('cash', false) == true)); }",
     "function codeOk(c) { return c is string && c.matches('^[0-9A-F]{4}-[0-9A-F]{4}( [0-9A-F]{4}-[0-9A-F]{4})?$'); }",
     "function accSame() { return sNew('iban') == sOld('iban') && sNew('iban2') == sOld('iban2') && sNew('ibanBy') == sOld('ibanBy') && sNew('ibanOk') == sOld('ibanOk') && sNew('ibanAt') == sOld('ibanAt') && sNew('ibanCode') == sOld('ibanCode'); }",
     "function pendByMe() { return pendNew() != null && isMgr() && pendNew().by == mail() && codeOk(pendNew().get('code', '')); }",
