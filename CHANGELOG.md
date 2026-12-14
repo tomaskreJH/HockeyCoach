@@ -2,6 +2,16 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.63.3 (13. 12. 2026) – 🔒 Bezpečnostní oprava závislostí Cloud Functions
+> **Nasazení – kanál 🧪 BETA:** commit „v22.63.3“ do větve **`beta`**. firestore.rules a data beze změny; kód Cloud Functions beze změny, změněn jen zámek závislostí `functions/package-lock.json`. Cache `hokej-beta-v175`. 🔒 Vyžadovat verzi: ne.
+
+**Pro trenéra**
+- Beze změny ovládání; bezpečnostní oprava.
+
+**Technické**
+- `functions/package-lock.json`: aktualizace závislostí funkcí bez změny hlavních verzí.
+- Ověřeno: `npm test`, `npm run smoke`, `npm run e2e`, načtení modulu funkcí.
+
 ## v22.63.2 (13. 12. 2026) – 🔧 Trénink, který začal a ještě neskončil, zůstane nahoře
 > **Nasazení – kanál 🧪 BETA:** commit „v22.63.2“ do větve **`beta`**. firestore.rules a Cloud Functions beze změny. Cache `hokej-beta-v174`. 🔒 Vyžadovat verzi: ne.
 

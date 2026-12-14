@@ -1,6 +1,7 @@
 # STATUS – HockeyCoach
 
 ## Co se udělalo
+- v22.63.3 (beta, 14. 12. 2026): bezpečnostní oprava závislostí Cloud Functions (jen `functions/package-lock.json`, bez změny hlavních verzí); aplikace, kód funkcí a pravidla beze změny. Funkce s novým zámkem zatím NENASAZENY. Podrobnosti soukromě: `AI_TOM/bezpecnost/hrozby/2026-12-13.md`.
 - v22.63.2 (beta): trénink, který začal a ještě neskončil, zůstane na 🏠 Domů nahoře (konec = zadaný čas konce, jinak začátek + 60 min; zápas 90 min). Karta živého tréninku „🔴 Právě běží“ se ukáže jen v den tréninku, jinak „⏱ neukončen“.
 - v22.63.1 (beta, commit 5c8186a): oprava starého běžícího zápasu a tréninku (banner jen dnes/včera, ⚠️ neuzavřen v Zápasech, ⏱ probíhá jen v den události). Po ⏹ Konec jde živý zápis pořád otevřít.
 - Ověřeno: `npm test` 711/711, `npm run smoke` (8 rolí bez chyb), `npm run e2e` 18/18 (včetně kroku 7: trénink začal před 30 minutami je na Domů). Kontrola `kontrolor` (1 kolo): nalezen překlep konce = začátku (akce by trvala celý den), opraveno a otestováno. Známé omezení: akce začatá o půlnoci zmizí z Domů po půlnoci (zapsat do Zásobníku nápadů).
@@ -11,6 +12,7 @@
 - Upravené: `src/domain/home-summary.js`, `src/views/trlive-view.js`, `src/views/trplan-view.js`, `src/core/app-version.js`, `sw.js`, `package.json`, `package-lock.json`, `tests/home-summary.test.js`, `tests/notif.test.js`, `tests/e2e/seed.mjs`, `tests/e2e/run.mjs`, `CHANGELOG.md`, `README.md`, `docs/STAV.md`, `STATUS.md`
 
 ## Další krok
+0. Nasadit funkce s novým zámkem (`firebase deploy --only functions`, postup `~/ai-pravidla/nastaveni/firebase/`) a pak přejít na firebase-admin 14 / firebase-functions 7 jako samostatnou verzi s plným testem.
 1. Tomáš ověří na betě: trénink, který začal před chvílí, je na Domů nahoře; u tréninku z jiného dne je ⏱ neukončen.
 2. Oprava historických dat (trplan/tract) NEZAPSÁNA. Návrh a inventář: `AI_TOM/hockeycoach/oprava-treninku-inventar-2026-12-13.md`. Čeká na Tomášovo „ano“ v chatu (zápis do produkční databáze).
 3. PR #26 (beta → main, v22.63) obsahuje i v22.63.1 a v22.63.2; schválení je na Tomášovi.
