@@ -75,7 +75,7 @@ test("addDays a coverWindow: období před tréninkem bez zrušených", () => {
 });
 test("groupSkills: minuty podle linky skupiny v kolech, Společně pro všechny i bez pětky", () => {
   assert.deepEqual(groupSkills(PLAN, 1, D), {skate: 10, puck: 10, shot: 10, pass: 10});
-  assert.deepEqual(groupSkills(PLAN, GK, D), {skate: 10, puck: 10, gk: 20});
+  assert.deepEqual(groupSkills(PLAN, GK, D), {gk: 20}, "brankářka bez linky 🥅 nedostane společný blok hráček");
   assert.deepEqual(groupSkills(PLAN, 4, D), {skate: 10, puck: 10}, "pětka mimo stanoviště");
   assert.deepEqual(groupSkills(PLAN, null, D), {skate: 10, puck: 10});
   assert.deepEqual(groupSkills(PLAN, 1, {}), {}, "bez banky nic");

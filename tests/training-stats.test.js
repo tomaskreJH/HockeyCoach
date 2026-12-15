@@ -64,7 +64,7 @@ test("groupDrills: minuty po cvičeních bez banky; groupSkills z nich beze změ
   const g1 = groupDrills(PLAN, 1, null);
   assert.deepEqual(Object.values(g1).map(x => [x.d, x.dn, x.min]), [["sk", "sk-plán", 20], ["sh", "sh-plán", 10]]);
   assert.deepEqual(groupSkills(PLAN, 1, D), {skate: 20, shot: 10}, "1. pětka: společný blok + obě stanoviště po 10 min");
-  assert.deepEqual(groupSkills(PLAN, GK, D), {skate: 10, gk: 20});
+  assert.deepEqual(groupSkills(PLAN, GK, D), {gk: 20}, "brankářka bez linky 🥅 nedostane společný blok hráček");
 });
 test("playerLoad: jen tréninky s účastí, minuty po cvičeních i dovednostech; bez banky jen cvičení", () => {
   const T = statWindow(EV, "2026-10-27"), att = [{eid: "t2", pid: "p1", st: "yes"}, {eid: "t4", pid: "p1", st: "yes"}, {eid: "t4", pid: "p2", st: "yes", nos: true}, {eid: "t2", pid: "g", st: "yes"}];
@@ -73,7 +73,7 @@ test("playerLoad: jen tréninky s účastí, minuty po cvičeních i dovednostec
   assert.deepEqual([L.p1.nt, L.p1.n, L.p1.min], [2, 1, 30]);
   assert.deepEqual(L.p1.sk, {skate: 20, shot: 10});
   assert.deepEqual([L.p2.nt, L.p2.n], [0, 0], "🚫 nedorazila se nepočítá");
-  assert.deepEqual(L.g.sk, {skate: 10, gk: 20});
+  assert.deepEqual(L.g.sk, {gk: 20});
   assert.deepEqual(drillList(L.p1).map(x => [x.dn, x.min]), [["Bruslení", 20], ["Střelba", 10]]);
   assert.deepEqual(loadSkills(L), ["skate", "shot", "gk"]);
   assert.deepEqual(missSkill(L, "shot"), ["g"]);

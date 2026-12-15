@@ -5,7 +5,8 @@
 - Do banky přidána 3 cvičení s odkazem na pohyblivý nákres: Zrcadlo (FN33L4S6dUYjdhYNldQw), 1 na 1 obrat (qHQmkvbyBLyuztJ5QWyi), 2 na 1 (XYKoEiY9XqErly9rmWyQ).
 - Nové: `cviceni/animace.html` – animace cvičení (SVG, bez knihoven), výběr za # v adrese; aplikace beze změny, bez čísla verze.
 - Úprava 15. 12. večer: plán 16. 12. přepsán podle Tomáše (5 rozbruslení, 10 skills ‖ brankářky T-push, ☕ 2, 16 1 na 1 od modré – 4 kola ‖ brankářky strana na stranu, ☕ 2, 10 2 na 1 z rohů, 10 hra/bagno). Nová cvičení: 8OgitvsTQAoooPr41ZfT (4 kola), JI7A9cr6WL7U9LTEm3Nk (2 na 1 z rohů); animace kolo1–kolo4, dvarohy.
-- Čeká (zadání Tomáše 15. 12.): úprava a tvorba vlastních animací v aplikaci; brankářkám se zapisují jednotky jako hráčkám (opravit i zpětně); přehlednější banka.
+- v22.64 + v22.64.1 (beta, 15. 12.): 🎬 animace v okně cvičení (iframe sandbox), 🥅 brankářka bez linky G nedostane společný blok hráček (laneOf + skill-coverage, i zpětně), filtr banky Vhodné pro. Testy: tester-aplikace (test 711/711, smoke, e2e), kontrolor 2 kola bez vážného nálezu.
+- Čeká (zadání Tomáše 15. 12.): editor vlastních animací v aplikaci; přehlednost banky dál (nadpisy kategorií, počet použití); úprava a tvorba vlastních animací v aplikaci; brankářkám se zapisují jednotky jako hráčkám (opravit i zpětně); přehlednější banka.
 - Další krok: přehrávat animaci přímo v okně cvičení (rámeček v `mediaHtml`, verze v22.64) a zadávání tréninku textem přes AI (návrh v odpovědi 15. 12.).
 
 ## Co se udělalo
