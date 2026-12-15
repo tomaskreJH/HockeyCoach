@@ -1,7 +1,7 @@
 # STATUS – HockeyCoach
 
 ## Co se udělalo (16. 12. 2026)
-- v22.66 (beta): 📚 banka pod nadpisy částí tréninku s počtem, značky 🎬 📷 ▶ 🧤 (drills-view.js, drill-picker.js). Ověřil tester-aplikace (713/713, smoke, e2e). Počet použití vynechán (čtení všech plánů). Další krok: převod do main (PR).
+- v22.66 (beta): 📚 banka pod nadpisy částí tréninku s počtem, značky 🎬 📷 ▶ 🧤 (drills-view.js, drill-picker.js). Ověřil tester-aplikace (713/713, smoke, e2e). Počet použití vynechán (čtení všech plánů). Vydáno do main PR #30 (c2e66af).
 - v22.65 + v22.65.1 (beta): 🎬 editor pohybu cvičení (banka → 🎬 Nakreslit pohyb; pole drills.anim, kopie dx.anim pro hráčky), 🥅 brankářka ve Společně bez linky G = chytání (skillsOf, rozbruslení = bruslení). Pravidla s polem anim zveřejněna (záloha AI_TOM/bezpecnost/hockeycoach/zalohy-pravidel/firestore-2026-12-16-pred-v22.65.rules).
 - Ověřeno: tester-aplikace (713/713, smoke 8 rolí, e2e), kontrolor 2 kola bez vážného nálezu.
 - Změněné soubory: nové src/domain/anim.js, src/views/anim-view.js, tests/anim.test.js; upravené drills.js, training-plan.js, skill-coverage.js, training-stats.js, drill-media.js, drills-view.js, trplan-view.js, drill-prep-view.js, trlive-view.js, firestore.rules, verze a dokumentace.
