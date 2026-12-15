@@ -1,5 +1,11 @@
 # STATUS – HockeyCoach
 
+## Co se udělalo (15. 12. 2026)
+- Trénink st 16. 12. (`trplan/0XbK427b8eFEyqyPIgHh`) zapsán podle zadání Tomáše: 5 rozbruslení, 12 skills, 7 Zrcadlo, 10 1 na 1 obrat, 9 2 na 1, 12 hra/bagno (55 min). Plán dřív neexistoval, nic nepřepsáno.
+- Do banky přidána 3 cvičení s odkazem na pohyblivý nákres: Zrcadlo (FN33L4S6dUYjdhYNldQw), 1 na 1 obrat (qHQmkvbyBLyuztJ5QWyi), 2 na 1 (XYKoEiY9XqErly9rmWyQ).
+- Nové: `cviceni/animace.html` – animace cvičení (SVG, bez knihoven), výběr za # v adrese; aplikace beze změny, bez čísla verze.
+- Další krok: přehrávat animaci přímo v okně cvičení (rámeček v `mediaHtml`, verze v22.64) a zadávání tréninku textem přes AI (návrh v odpovědi 15. 12.).
+
 ## Co se udělalo
 - v22.63.3 (beta, 14. 12. 2026): bezpečnostní oprava závislostí Cloud Functions (jen `functions/package-lock.json`, bez změny hlavních verzí); aplikace, kód funkcí a pravidla beze změny. Funkce s novým zámkem zatím NENASAZENY. Podrobnosti soukromě: `AI_TOM/bezpecnost/hrozby/2026-12-13.md`.
 - v22.63.2 (beta): trénink, který začal a ještě neskončil, zůstane na 🏠 Domů nahoře (konec = zadaný čas konce, jinak začátek + 60 min; zápas 90 min). Karta živého tréninku „🔴 Právě běží“ se ukáže jen v den tréninku, jinak „⏱ neukončen“.

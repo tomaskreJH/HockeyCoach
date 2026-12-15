@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animace cvičení – HC Střely</title>
+<!-- Pohyblivé nákresy cvičení z banky HockeyCoach. Cvičení se vybírá za # v adrese (např. animace.html#zrcadlo).
+     Nové cvičení = nový záznam v D (hráčky: [čas s, x, y]; hřiště 200 × 85 jako stopy NHL, branka vpravo). -->
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#0f1b2d;color:#fff}
+  main{max-width:900px;margin:auto;padding:12px}
+  h1{font-size:1.25rem;margin:.3em 0}
+  nav a{color:#9cc9ff;margin-right:12px;font-size:.95rem}
+  svg{width:100%;background:#f4f8fb;border-radius:14px;display:block}
+  .cap{min-height:3.2em;font-size:1.1rem;margin:10px 0;padding:10px;border-radius:10px;background:#1c2e47}
+  .ctl button{font-size:1.1rem;padding:8px 14px;margin-right:6px;border:0;border-radius:8px;background:#2f6fd0;color:#fff}
+  ul{line-height:1.5}
+  .leg span{margin-right:14px}
+</style>
+</head>
+<body>
+<main>
+  <nav id="nav"></nav>
+  <h1 id="tit"></h1>
+  <svg id="rink" viewBox="0 0 200 85" role="img" aria-label="Nákres hřiště s pohybem hráček"></svg>
+  <div class="cap" id="cap"></div>
+  <div class="ctl"><button id="play">⏸ Pauza</button><button id="again">↺ Znovu</button><button id="spd">🐢 Pomalu</button></div>
+  <p class="leg"><span>🔴 útočnice</span><span>🔵 obránkyně</span><span>🟢 brankářka</span><span>⚫ puk</span></p>
+  <h2 style="font-size:1rem">Na co dát pozor</h2>
+  <ul id="tips"></ul>
+</main>
+<script>
+// ===== Cvičení: a = hráčky {k: barva, t: popisek, p: [[s,x,y],…]}, c = titulky [[od s, text]], tips = důrazy =====
+const D = {
+  zrcadlo: {
+    n: "Zrcadlo: couvání a obrat",
+    a: [
+      {k: "#d33", t: "A", p: [[0,80,42],[2,95,30],[4,110,52],[6,125,32],[7.5,135,20],[9,150,20],[11,165,42]]},
+      {k: "#2a6ad8", t: "O", p: [[0,92,42],[2,106,32],[4,121,50],[6,135,34],[7.5,143,24],[9,157,24],[11,170,40]]}
+    ],
+    c: [[0,"Dvojice bez puku. Útočnice jede kličkou dopředu, obránkyně couvá čelem k ní."],
+        [2,"Obránkyně drží odstup: délka hokejky. Hokejka na ledě, míří na útočnici."],
+        [6,"Útočnice zrychlí ke kraji → obránkyně udělá OBRAT, pár kroků jede vpřed, pak obrat zpět do couvání."],
+        [9,"Obránkyně se NEZASTAVÍ a nečeká. Nohy pořád jedou, odstup se nezvětšuje."]],
+    tips: ["Odstup = délka hokejky. Větší odstup = útočnice má čas a prostor.", "Obrat na obě strany, těžiště dole, hlava nahoře.", "Po 30 s výměna rolí. 3–4 série."]
+  },
+  obrat: {
+    n: "1 na 1: obrat u červené a odcouvat",
+    a: [
+      {k: "#2a6ad8", t: "O", p: [[0,125,42],[2.5,103,42],[3.5,101,42],[6,122,40],[8,145,36],[9.5,158,28],[11,168,16],[13,172,14]]},
+      {k: "#d33", t: "A", p: [[0,62,30],[2.5,72,36],[3.5,82,40],[6,108,40],[8,132,36],[9.5,148,28],[11,160,16],[13,166,13]]},
+      {k: "#111", t: "", r: 1.4, p: [[0,64,31],[2.5,74,37],[3.5,84,41],[6,110,41],[8,134,37],[9.5,150,29],[11,162,17],[12,166,16],[13,186,38]]},
+      {k: "#1a9a4a", t: "G", p: [[0,186,42],[11,185,36],[13,186,40]]}
+    ],
+    c: [[0,"Obránkyně vyjede VPŘED od modré k červené. Útočnice s pukem jede proti ní."],
+        [2.5,"U červené OBRAT a couvání. Obránkyně nejede útočnici naproti a nebrzdí."],
+        [4,"Odstup na délku hokejky. Rychlost jako útočnice (zrcadlo), hokejka na puk."],
+        [8,"Od vrcholu kruhů couvání končí: tělem a hokejkou vytlačit útočnici ke kraji."],
+        [11,"Útočnice střílí jen z ostrého úhlu. Obránkyně ji neodcouvá až ke brankářce."]],
+    tips: ["❌ Vyjet proti útočnici s pukem: objede ji.", "❌ Zastavit a čekat: útočnice ji objede v rychlosti.", "❌ Couvat až ke brankářce s velkým odstupem: útočnice má volnou střelu.", "✅ Hranice: vrchol kruhů. Tam odstup zavřít a tlačit ke kraji."]
+  },
+  dvajedna: {
+    n: "2 na 1: obránkyně ve středu",
+    a: [
+      {k: "#d33", t: "A1", p: [[0,95,24],[4,130,22],[7,155,20],[9,165,22]]},
+      {k: "#d33", t: "A2", p: [[0,95,62],[4,130,62],[7,155,58],[9,172,48],[10.5,180,44]]},
+      {k: "#111", t: "", r: 1.4, p: [[0,97,25],[4,132,23],[7,157,21],[9,167,23],[10,184,38],[10.5,184,38]]},
+      {k: "#2a6ad8", t: "O", p: [[0,130,42],[4,150,42],[7,165,44],[9,174,46],[10.5,179,45]]},
+      {k: "#1a9a4a", t: "G", p: [[0,186,42],[8,185,36],[10.5,186,39]]}
+    ],
+    c: [[0,"Dvě útočnice od červené, obránkyně couvá ve STŘEDU mezi nimi."],
+        [4,"Hokejka do prostoru přihrávky. Obránkyně nejede po útočnici s pukem."],
+        [7,"Útočnice s pukem je pro brankářku. Obránkyně hlídá druhou útočnici a přihrávku."],
+        [9,"Střela z kraje. Obránkyně zavře druhou útočnici u branky (dorážka)."]],
+    tips: ["Obránkyně se nenechá vytáhnout ke kraji: střed je její.", "Brankářka bere střelkyni, obránkyně přihrávku.", "Útočnice: šířka, rozhodnout se do vstupu do kruhů."]
+  }
+};
+
+// ===== Hřiště =====
+const S = document.getElementById("rink"), NS = "http://www.w3.org/2000/svg";
+const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); S.appendChild(e); return e; };
+function rink() {
+  S.innerHTML = "";
+  el("rect", {x: 1, y: 1, width: 198, height: 83, rx: 26, fill: "#fff", stroke: "#456", "stroke-width": .8});
+  [[11,"#c33"],[189,"#c33"],[100,"#c33"],[75,"#2a5bd7"],[125,"#2a5bd7"]].forEach(([x, c]) =>
+    el("line", {x1: x, y1: 2, x2: x, y2: 83, stroke: c, "stroke-width": x % 50 === 25 ? 1.6 : x === 100 ? 1.2 : .5}));
+  [[31,20.5],[31,64.5],[169,20.5],[169,64.5],[100,42.5]].forEach(([x, y]) => el("circle", {cx: x, cy: y, r: 15, fill: "none", stroke: x === 100 ? "#2a5bd7" : "#c33", "stroke-width": .4}));
+  el("rect", {x: 189, y: 39.5, width: 3.5, height: 6, fill: "none", stroke: "#c33", "stroke-width": .6});
+  el("rect", {x: 7.5, y: 39.5, width: 3.5, height: 6, fill: "none", stroke: "#c33", "stroke-width": .6});
+}
+
+// ===== Animace =====
+let cur, t = 0, run = true, spd = 1, last = 0, end = 0, dots = [];
+const at = (p, s) => { // poloha v čase s (lineárně mezi body)
+  if (s <= p[0][0]) return p[0];
+  for (let i = 1; i < p.length; i++) if (s <= p[i][0]) { const [a, b] = [p[i - 1], p[i]], k = (s - a[0]) / (b[0] - a[0]); return [s, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  return p[p.length - 1];
+};
+function load() {
+  const id = D[location.hash.slice(1)] ? location.hash.slice(1) : "zrcadlo";
+  cur = D[id]; t = 0; run = true; rink();
+  document.getElementById("tit").textContent = cur.n;
+  document.getElementById("tips").innerHTML = cur.tips.map(x => "<li>" + x + "</li>").join("");
+  end = Math.max(...cur.a.map(h => h.p[h.p.length - 1][0])) + 1.5;
+  dots = cur.a.map(h => { // stopa (čárkovaně = puk) a kolečko hráčky
+    el("polyline", {points: h.p.map(q => q[1] + "," + q[2]).join(" "), fill: "none", stroke: h.k, "stroke-width": .6, "stroke-dasharray": h.r ? "1.5 1.5" : "none", opacity: .35});
+    const g = document.createElementNS(NS, "g"); S.appendChild(g);
+    const c = document.createElementNS(NS, "circle"); c.setAttribute("r", h.r || 3.6); c.setAttribute("fill", h.k); g.appendChild(c);
+    const tx = document.createElementNS(NS, "text"); tx.textContent = h.t; tx.setAttribute("fill", "#fff"); tx.setAttribute("font-size", 3.2); tx.setAttribute("text-anchor", "middle"); tx.setAttribute("dy", 1.1); g.appendChild(tx);
+    return g;
+  });
+  document.getElementById("play").textContent = "⏸ Pauza";
+}
+function frame(ms) {
+  const dt = last ? (ms - last) / 1000 : 0; last = ms;
+  if (run) { t += dt * spd; if (t > end) t = 0; }
+  cur.a.forEach((h, i) => { const [, x, y] = at(h.p, t); dots[i].setAttribute("transform", `translate(${x},${y})`); });
+  const c = cur.c.filter(q => q[0] <= t).pop();
+  document.getElementById("cap").textContent = c ? c[1] : "";
+  requestAnimationFrame(frame);
+}
+document.getElementById("nav").innerHTML = Object.keys(D).map(k => `<a href="#${k}">${D[k].n}</a>`).join("");
+document.getElementById("play").onclick = e => { run = !run; e.target.textContent = run ? "⏸ Pauza" : "▶ Přehrát"; };
+document.getElementById("again").onclick = () => { t = 0; run = true; document.getElementById("play").textContent = "⏸ Pauza"; };
+document.getElementById("spd").onclick = e => { spd = spd === 1 ? .5 : 1; e.target.textContent = spd === 1 ? "🐢 Pomalu" : "🐇 Normálně"; };
+addEventListener("hashchange", load);
+load(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
