@@ -2,6 +2,14 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.65.1 (16. 12. 2026) – 🔧 Editor pohybu: opravy z kontroly
+> **Nasazení – kanál 🧪 BETA:** commit „v22.65.1“ do větve **`beta`**. Pravidla, funkce a data beze změny. Cache `hokej-beta-v179`. 🔒 Vyžadovat verzi: ne.
+
+**Opraveno**
+- Nová hráčka jde přidat i klepnutím na začátek jiné; bod dráhy jde dát na začátek vybrané.
+- ▶ Zkusit se přepne na ✏️ Kreslit (návrat k editaci, jedno přehrávání).
+- Nápověda bere délku kroku z `ANIM_STEP`.
+
 ## v22.65 (16. 12. 2026) – 🎬 Editor pohybu cvičení, 🥅 brankářky samy
 > **Nasazení – kanál 🧪 BETA:** commit „v22.65“ do větve **`beta`**. **firestore.rules: nové nepovinné pole `drills.anim` (řetězec do 8000 znaků) – zveřejnit (AI přes firebase deploy).** Cloud Functions a data beze změny. Cache `hokej-beta-v178`. 🔒 Vyžadovat verzi: ne.
 

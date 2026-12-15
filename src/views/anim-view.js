@@ -4,7 +4,7 @@
 
 // ===== Importy =====
 import {esc} from "../core/utils.js";
-import {ANIM_ACT, ANIM_H, ANIM_KIND, ANIM_PTS, ANIM_W, animAt, animEnd, animParse, animStr} from "../domain/anim.js";
+import {ANIM_ACT, ANIM_STEP, ANIM_H, ANIM_KIND, ANIM_PTS, ANIM_W, animAt, animEnd, animParse, animStr} from "../domain/anim.js";
 
 // ===== Hřiště =====
 const RINK = `<rect x="1" y="1" width="198" height="83" rx="26" fill="#fff" stroke="#456" stroke-width=".8"/>`
@@ -59,23 +59,25 @@ export function openAnimEditor(s, onSave) {
   document.body.appendChild(ov);
   const close = () => ov.remove();
   const hint = () => E.add ? "Klepni na hřiště, kde " + ANIM_KIND[E.add][0].toLowerCase() + " začíná."
-    : E.sel >= 0 ? "Klepej, kudy " + ANIM_KIND[E.a[E.sel].k][0].toLowerCase() + " jede (bod = " + "1,2 s). Jinou vybereš klepnutím na její začátek."
+    : E.sel >= 0 ? "Klepej, kudy " + ANIM_KIND[E.a[E.sel].k][0].toLowerCase() + " jede (bod = " + String(ANIM_STEP).replace(".", ",") + " s). Jinou vybereš klepnutím na její začátek."
     : E.a.length ? "Vyber hráčku klepnutím na její začátek, nebo přidej další." : "Přidej hráčku nebo puk.";
   const draw = () => {
+    E.prev = false;
     const pts = E.a.map((h, i) => trail(h, i === E.sel ? .9 : .45) + h.p.slice(1).map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".8" fill="${ANIM_KIND[h.k][1]}"/>`).join("")
       + dot(h, h.p[0][0], h.p[0][1], `data-es="${i}" style="cursor:pointer"${i === E.sel ? ' stroke="#fc0" stroke-width="1"' : ""}`)).join("");
     ov.innerHTML = `<div class="mb" style="max-width:900px"><h2>🎬 Pohyb cvičení</h2>
 <div class="chips">${Object.entries(ANIM_KIND).map(([k, [t]]) => `<button class="chip ${E.add === k ? "on" : ""}" data-ek="${k}">➕ ${esc(t)}</button>`).join("")}</div>
 <div id="ebox">${svg(pts, "esv")}</div>
 <div class="mu" style="margin:6px 0">${esc(hint())}</div>
-<div class="row"><button class="s" data-eu="1">↶ Zpět</button><button class="s" data-ed="1">🗑 Smazat hráčku</button><button class="s" data-ep="1">▶ Zkusit</button></div>
+<div class="row"><button class="s" data-eu="1">↶ Zpět</button><button class="s" data-ed="1">🗑 Smazat hráčku</button><button class="s" data-ep="1">${E.prev ? "✏️ Kreslit" : "▶ Zkusit"}</button></div>
 <div class="row" style="margin-top:8px"><button class="p" data-eok="1">💾 Hotovo</button><button class="s" data-ex="1">✕ Zrušit</button></div></div>`;
     bind();
   };
   const bind = () => {
     const sv = ov.querySelector("#esv");
     ov.querySelectorAll("[data-ek]").forEach(b => b.onclick = () => { E.add = E.a.length < ANIM_ACT ? b.dataset.ek : null; draw(); });
-    ov.querySelectorAll("[data-es]").forEach(g => g.onclick = e => { e.stopPropagation(); E.sel = +g.dataset.es; E.add = null; draw(); });
+    ov.querySelectorAll("[data-es]").forEach(g => g.onclick = e => { if (E.add || +g.dataset.es === E.sel) return;   // přidávání / bod na začátku vybrané → klepnutí na hřiště
+      e.stopPropagation(); E.sel = +g.dataset.es; E.add = null; draw(); });
     sv.onclick = e => {                                            // klepnutí → bod v souřadnicích hřiště
       const m = sv.getScreenCTM(); if (!m) return;
       const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), q = [Math.round(p.x), Math.round(p.y)];
@@ -85,7 +87,11 @@ export function openAnimEditor(s, onSave) {
     };
     ov.querySelector("[data-eu]").onclick = () => { const h = E.a[E.sel]; if (!h) return; h.p.pop(); if (!h.p.length) { E.a.splice(E.sel, 1); E.sel = -1; } draw(); };
     ov.querySelector("[data-ed]").onclick = () => { if (E.sel >= 0) { E.a.splice(E.sel, 1); E.sel = -1; draw(); } };
-    ov.querySelector("[data-ep]").onclick = () => { const o = animParse({a: E.a}); if (o) { play(ov.querySelector("#ebox"), o); } };
+    ov.querySelector("[data-ep]").onclick = e => {                  // ▶ Zkusit ↔ ✏️ Kreslit (draw zastaví přehrávání)
+      const o = animParse({a: E.a});
+      if (E.prev || !o) { E.prev = false; draw(); return; }
+      E.prev = true; play(ov.querySelector("#ebox"), o); e.target.textContent = "✏️ Kreslit";
+    };
     ov.querySelector("[data-eok]").onclick = () => { close(); onSave(animStr({a: E.a})); };
     ov.querySelector("[data-ex]").onclick = close;
   };
