@@ -9,6 +9,7 @@ import {S} from "../core/state.js";
 import {esc, td} from "../core/utils.js";
 import {prepDrills, prepEvents, prepFilter} from "../domain/drill-prep.js";
 import {TRPLAN_COLL} from "../domain/training-plan.js";
+import {animBtn} from "./anim-view.js";
 import {bindMedia, bindThumbs, mediaHtml, thumbsHtml} from "./drill-media.js";
 import {render} from "./shell.js";
 
@@ -47,7 +48,7 @@ function itemHtml(r) {
 <div class="mu">${esc([meta, when].filter(Boolean).join(" · "))}</div>
 ${o ? `<div style="margin-top:8px" data-stop="1">
 ${dx.eq ? `<div class="mu">Pomůcky: ${esc(dx.eq)}</div>` : ""}${dx.desc ? `<div style="white-space:pre-wrap;margin:6px 0">${esc(dx.desc)}</div>` : ""}
-${thumbsHtml(r.img, 96, render) || ""}${dx.url ? mediaHtml(dx.url, "▶ Přehrát video") : ""}${dx.pdf ? mediaHtml(dx.pdf, "📄 Zobrazit PDF") : ""}
+${thumbsHtml(r.img, 96, render) || ""}${animBtn(dx.anim)}${dx.url ? mediaHtml(dx.url, "▶ Přehrát video") : ""}${dx.pdf ? mediaHtml(dx.pdf, "📄 Zobrazit PDF") : ""}
 ${!dx.eq && !dx.desc && !dx.url && !dx.pdf && !r.img.length ? '<div class="mu">Popis trenér zatím nezveřejnil.</div>' : ""}</div>` : ""}</div></div>`;
 }
 // Obsah záložky; hráčky bez načtených plánů vidí průběh nebo chybu

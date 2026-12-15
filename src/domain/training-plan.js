@@ -6,6 +6,7 @@
 // výskytu cvičení v plánu (velikost dokumentu); čte se přes planDetails. Hráčka banku nečte, přípravu na trénink vidí z plánu.
 // Cvičení řady pro hodnocení, měření a pokrytí rozkládá expandLanes (klíč blok_linka-cvičení).
 // ===== Importy =====
+import {ANIM_MAX} from "./anim.js";
 import {dressName, LINE_NOS} from "./event-helpers.js";
 import {clamp} from "../core/utils.js";
 
@@ -110,6 +111,7 @@ export function drillDx(d) {
   if (typeof d.cat === "string" && d.cat) o.cat = str(d.cat, 20);
   if (typeof d.lvl === "string" && d.lvl) o.lvl = str(d.lvl, 20);
   if (Number.isFinite(+d.dur) && +d.dur > 0) o.dur = clamp(Math.round(+d.dur), 1, 60);
+  if (typeof d.anim === "string" && d.anim && d.anim.length <= ANIM_MAX) o.anim = d.anim;   // 🎬 nákres i pro hráčky
   ["eq", "desc", "url", "pdf"].forEach(k => { const v = str(d[k], k === "pdf" ? DX_MAX.url : DX_MAX[k]); if (v) o[k] = v; });
   return Object.keys(o).length ? o : null;
 }
@@ -323,6 +325,7 @@ export function laneOf(block, round, g) {
   if (g == null) return null;
   const hit = Object.entries((round && round.lanes) || {}).find(([, grp]) => grp.includes(g));
   if (hit) return hit[0];
-  if (block.mode === "all") { const open = L.find(l => !(l.grp || []).length); return open ? open.id : null; }
+  // brankářka nedostane linku hráček (jinak by se jí počítalo bruslení, přihrávky a střelba), jen svou linku s 🥅
+  if (block.mode === "all" && g !== GK) { const open = L.find(l => !(l.grp || []).length); return open ? open.id : null; }
   return null;
 }

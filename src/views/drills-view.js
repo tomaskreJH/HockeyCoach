@@ -11,6 +11,7 @@ import {HK} from "../data/storage.js";
 import {DRILLIMG_COLL, DRILL_COLL, DRILL_MAX, DUR_MAX, DUR_MIN, IMG_MAX, drillBlank, drillCanDelete, drillCopy, drillCounts, drillDoc, drillError, drillFilter, imgChanges, imgDoc} from "../domain/drills.js";
 import {TRTPL_COLL} from "../domain/plan-reuse.js";
 import {TRPLAN_COLL, drillUsage} from "../domain/training-plan.js";
+import {animBtn, openAnimEditor} from "./anim-view.js";
 import {bindMedia, bindThumbs, imgForget, imgRemember, imgSrc, loadImgs, mediaHtml, shrinkImage, thumbsHtml} from "./drill-media.js";
 import {bindImportBtns, importBtnsHtml, importOpen, importView} from "./drill-import-view.js";
 import {render} from "./shell.js";
@@ -77,12 +78,13 @@ function listHtml() {
 }
 function filterHtml() {
   const f = S.drf, c = drillCounts(S.dr);
-  const n = [f.cat && CATS[f.cat], f.sk && SKILLS[f.sk], f.lvl && LEVELS[f.lvl], f.fav && "⭐ oblíbená", f.arch && "🗄 vyřazená"].filter(Boolean);
+  const n = [f.cat && CATS[f.cat], f.sk && SKILLS[f.sk], f.lvl && LEVELS[f.lvl], f.grp && GROUPS[f.grp], f.fav && "⭐ oblíbená", f.arch && "🗄 vyřazená"].filter(Boolean);
   return `<div class="row" style="align-items:center;flex-wrap:nowrap;margin-top:8px"><input id="drq" placeholder="🔍 Hledat v názvu, pomůckách a popisu" value="${esc(f.q || "")}" style="flex:1;margin:0"><button class="s" id="drfo" style="flex:none">Filtry ${foOpen ? "▴" : "▾"}</button></div>
 <div class="mu" style="margin:6px 0">${n.length ? esc(n.join(" · ")) + ' <button class="s" id="drfx" style="padding:4px 10px">✕ Zrušit</button>' : "Všechna aktivní cvičení"}</div>
 ${foOpen ? `<h3>Kategorie</h3><div class="chips">${Object.entries(CATS).map(([k, t]) => chip(f.cat === k, `data-fc="${k}"`, esc(t) + " (" + (c.cat[k] || 0) + ")")).join("")}</div>
 <h3>Dovednost</h3><div class="chips">${Object.entries(SKILLS).map(([k, t]) => chip(f.sk === k, `data-fs="${k}"`, esc(t) + " (" + (c.sk[k] || 0) + ")")).join("")}</div>
 <h3>Úroveň</h3><div class="chips">${Object.entries(LEVELS).map(([k, t]) => chip(String(f.lvl) === k, `data-fl="${k}"`, esc(t))).join("")}</div>
+<h3>Vhodné pro</h3><div class="chips">${Object.entries(GROUPS).map(([k, t]) => chip(f.grp === k, `data-fg="${k}"`, esc(t))).join("")}</div>
 <h3>Další</h3><div class="chips">${chip(f.fav, 'data-ff="1"', "⭐ Jen oblíbená")}${chip(f.arch, 'data-fa="1"', "🗄 Vyřazená")}</div>` : ""}`;
 }
 
@@ -97,7 +99,7 @@ ${d.eq ? `<div class="mu">Pomůcky: ${esc(d.eq)}</div>` : ""}
 ${d.meas ? `<div class="mu">⏲ Měření: ${esc(measText(d.meas))}</div>` : ""}
 ${d.desc ? `<div style="white-space:pre-wrap;margin:6px 0">${esc(d.desc)}</div>` : ""}
 ${thumbsHtml(d.img, 96, render)}
-${d.url ? mediaHtml(d.url, "▶ Přehrát video") : ""}
+${animBtn(d.anim)}${d.url ? mediaHtml(d.url, "▶ Přehrát video") : ""}
 ${d.pdf ? mediaHtml(d.pdf, "📄 Zobrazit PDF") : ""}
 <div class="mu" style="font-size:12px;margin-top:4px">${d.by ? "Upravil(a) " + esc(d.by) : ""}${d.at ? " · " + esc(String(d.at).slice(0, 10)) : ""}</div>
 <div class="row" style="margin-top:8px;flex-wrap:wrap">
@@ -120,6 +122,7 @@ function formHtml(E) {
 <div class="row"><div><label>Délka (min, ${DUR_MIN}–${DUR_MAX})</label><input id="dfd" type="number" inputmode="numeric" min="${DUR_MIN}" max="${DUR_MAX}" value="${esc(d.dur)}"></div>
 <div style="flex:2"><label>Pomůcky</label><input id="dfe" maxlength="${DRILL_MAX.eq}" value="${esc(d.eq)}" placeholder="kužely, puky, …"></div></div>
 <label>Popis</label><textarea id="dfs" rows="5" maxlength="${DRILL_MAX.desc}">${esc(d.desc)}</textarea>
+<button class="s w" id="dfan" style="min-height:46px;margin:6px 0">🎬 ${d.anim ? "Upravit" : "Nakreslit"} pohyb</button>
 <label>▶ Odkaz na video (nepovinné – YouTube, Google Disk, soubor .mp4 / .webm; přehraje se v aplikaci)</label><input id="dfu" maxlength="${DRILL_MAX.url}" inputmode="url" value="${esc(d.url)}" placeholder="https://…">
 <label>📄 Odkaz na PDF (nepovinné – Google Disk týmového účtu, sdílení „Kdokoli s odkazem“)</label><input id="dfp" maxlength="${DRILL_MAX.url}" inputmode="url" value="${esc(d.pdf || "")}" placeholder="https://…">
 ${imgFormHtml(E)}
@@ -203,6 +206,8 @@ function bindForm(a) {
   tog("data-dsk", k => { S.dre.d.sk = flip(S.dre.d.sk, k); });
   tog("data-dgr", k => { S.dre.d.grp = flip(S.dre.d.grp, k); });
   tog("data-dlv", k => { S.dre.d.lvl = +k; });
+  const an = document.querySelector("#dfan");
+  if (an) an.onclick = () => { readForm(); openAnimEditor(S.dre.d.anim, v => { if (S.dre) { S.dre.d.anim = v; render(); } }); };
   $("#dfm").onchange = () => { readForm(); render(); };
   $("#dfx").onclick = () => { S.dre = null; render(); };
   $("#dfok").onclick = save;
@@ -219,7 +224,7 @@ function bindList(a) {
   const fx = document.querySelector("#drfx");
   if (fx) fx.onclick = () => { S.drf = {}; render(); };
   const set = (attr, key, val) => a.querySelectorAll("[" + attr + "]").forEach(b => b.onclick = () => { const v = val(b.getAttribute(attr)); S.drf[key] = S.drf[key] === v ? undefined : v; S.dro = null; render(); });
-  set("data-fc", "cat", v => v); set("data-fs", "sk", v => v); set("data-fl", "lvl", v => +v);
+  set("data-fc", "cat", v => v); set("data-fs", "sk", v => v); set("data-fl", "lvl", v => +v); set("data-fg", "grp", v => v);
   set("data-ff", "fav", () => true); set("data-fa", "arch", () => true);
   const nw = document.querySelector("#drnew");
   if (nw) nw.onclick = () => { S.dre = draft(null, drillBlank()); render(); window.scrollTo(0, 0); };

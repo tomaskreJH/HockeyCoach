@@ -7,7 +7,7 @@
 // ===== Importy =====
 import {SKILLS} from "../config/skills.js";
 import {isNos} from "./attendance.js";
-import {addDays, groupDrills} from "./skill-coverage.js";
+import {addDays, groupDrills, skillsOf} from "./skill-coverage.js";
 import {bestOf} from "./stopwatch.js";
 import {RATES, noteOf, rateOk} from "./training-eval.js";
 import {GK, myGroup, posGrp} from "./training-plan.js";
@@ -98,7 +98,7 @@ export function playerLoad({pids, trainings, plans, att, goalies, pos, drills}) 
       Object.values(gd).forEach(x => {
         const r = o.dr[x.d] || (o.dr[x.d] = {d: x.d, dn: (D && D[x.d] && D[x.d].name) || x.dn || "Cvičení", min: 0});
         r.min += x.min; o.min += x.min;
-        if (D && D[x.d]) (D[x.d].sk || []).forEach(k => { o.sk[k] = (o.sk[k] || 0) + x.min; });
+        skillsOf(x, D).forEach(k => { o.sk[k] = (o.sk[k] || 0) + x.min; });
       });
     });
   });

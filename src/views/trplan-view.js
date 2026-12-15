@@ -12,6 +12,7 @@ import {HK} from "../data/storage.js";
 import {isNos} from "../domain/attendance.js";
 import {lokState} from "../domain/event-helpers.js";
 import {clock, DF, FW, GK, groupIn, grpLabel, hm2min, isBreak, isFixedLane, isPosBlock, laneOf, laneSeq, laneTags, MODES, myGroup, planBlank, planDetails, planDoc, planDxStale, planGroups, planIssues, planMinutes, planTimes, POS_GRPS, posGroups, posGrp, rotation, seqMinutes, seqTimes, TRPLAN_COLL} from "../domain/training-plan.js";
+import {animBtn} from "./anim-view.js";
 import {bindMedia, bindThumbs, mediaHtml, thumbsHtml} from "./drill-media.js";
 import {quickSplit} from "./line-split-view.js";
 import {openRetro} from "./retro-view.js";
@@ -169,7 +170,7 @@ function drillSheetHtml(p, X, D) {
 ${meta ? `<div class="mu">${esc(meta)}</div>` : ""}${co ? `<div class="mu">${co}</div>` : ""}
 ${thumbsHtml(img, 160, render) || '<div class="mu" style="margin:6px 0">Bez obrázku.</div>'}
 ${i && i.eq ? `<div class="mu">Pomůcky: ${esc(i.eq)}</div>` : ""}${i && i.desc ? `<div style="white-space:pre-wrap;margin:6px 0">${esc(i.desc)}</div>` : ""}
-${i && i.url ? mediaHtml(i.url, "▶ Přehrát video") : ""}${i && i.pdf ? mediaHtml(i.pdf, "📄 Zobrazit PDF") : ""}
+${i ? animBtn(i.anim) : ""}${i && i.url ? mediaHtml(i.url, "▶ Přehrát video") : ""}${i && i.pdf ? mediaHtml(i.pdf, "📄 Zobrazit PDF") : ""}
 ${!i && !img.length ? '<div class="mu" style="margin:6px 0">Popis trenér zatím nezveřejnil.</div>' : ""}
 <button class="s w" id="tpdx" style="margin-top:10px;min-height:52px">Zavřít</button></div></div>`;
 }

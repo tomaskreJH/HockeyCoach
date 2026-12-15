@@ -116,6 +116,7 @@ test("myGroup a laneOf: brankářka G, hráčka podle pětky; Společně bez sku
   assert.equal(laneOf(ST, r[1], 1), "B");
   assert.equal(laneOf(ST, r[1], GK), "G");
   assert.equal(laneOf(ALL, rotation(ALL)[0], 4), "X");
+  assert.equal(laneOf(ALL, rotation(ALL)[0], GK), null, "brankářka nedostane linku hráček");
   assert.equal(laneOf(ST, r[0], 4), null);
 });
 

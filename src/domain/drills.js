@@ -4,6 +4,7 @@
 // Odkazy url / pdf se přehrají v náhledu (mediaOf – YouTube, Google Disk, .mp4 / .webm).
 // ===== Importy =====
 import {CATS, GROUPS, LEVELS, SKILLS, UNITS} from "../config/skills.js";
+import {animStr} from "./anim.js";
 
 // ===== Konstanty =====
 export const DRILL_COLL = "drills";
@@ -14,7 +15,7 @@ export const IMG_PX = 1280;                                          // delší 
 export const IMG_LEN = 700000;                                       // nejdelší data:URL obrázku (znaků; dokument Firestore má limit 1 MiB)
 export const DUR_MIN = 1, DUR_MAX = 60, DUR_DEF = 10;                 // délka cvičení v minutách
 // Pole dokumentu, která zapisuje formulář (by, at a arch zapisuje aplikace)
-export const DRILL_FIELDS = ["name", "cat", "sk", "lvl", "dur", "grp", "eq", "desc", "url", "pdf", "img", "meas"];
+export const DRILL_FIELDS = ["name", "cat", "sk", "lvl", "dur", "grp", "eq", "desc", "url", "pdf", "img", "meas", "anim"];
 
 // ===== Pomocné funkce =====
 const str = (v, max) => String(v == null ? "" : v).trim().slice(0, max);
@@ -57,11 +58,12 @@ export function drillDoc(x) {
     url: urlOk(u) ? u : "",
     pdf: urlOk(pf) ? pf : "",
     img: [...new Set((Array.isArray(d.img) ? d.img : []).filter(i => typeof i === "string" && /^[\w-]{1,40}$/.test(i)))].slice(0, IMG_MAX),
-    meas: d.meas && UNITS[d.meas.u] ? {u: d.meas.u, low: d.meas.low === true} : null
+    meas: d.meas && UNITS[d.meas.u] ? {u: d.meas.u, low: d.meas.low === true} : null,
+    anim: animStr(d.anim)
   };
 }
 // Prázdný formulář nového cvičení
-export const drillBlank = () => ({name: "", cat: "skill", sk: [], lvl: 1, dur: DUR_DEF, grp: ["all"], eq: "", desc: "", url: "", pdf: "", img: [], meas: null});
+export const drillBlank = () => ({name: "", cat: "skill", sk: [], lvl: 1, dur: DUR_DEF, grp: ["all"], eq: "", desc: "", url: "", pdf: "", img: [], meas: null, anim: ""});
 
 // ===== Obrázky =====
 // Rozměr zmenšeného obrázku: delší strana nejvýš max, poměr stran zachovaný, menší obrázek se nezvětšuje
@@ -90,6 +92,7 @@ export function drillFilter(list, f = {}, favs = new Set()) {
     if (f.cat && d.cat !== f.cat) return false;
     if (f.sk && !(d.sk || []).includes(f.sk)) return false;
     if (f.lvl && Number(d.lvl) !== Number(f.lvl)) return false;
+    if (f.grp && !(d.grp || []).includes(f.grp)) return false;
     if (f.fav && !favs.has(d.id)) return false;
     if (q && !fold([d.name, d.eq, d.desc].join(" ")).includes(q)) return false;
     return true;
@@ -127,5 +130,6 @@ export function mediaOf(url) {
   m = /drive\.google\.com\/(?:file\/d\/|open\?(?:.*&)?id=|uc\?(?:.*&)?id=)([\w-]{10,})/i.exec(u);
   if (m) return {kind: "drive", src: "https://drive.google.com/file/d/" + m[1] + "/preview"};
   if (/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u)) return {kind: "video", src: u};
+  if (/^https:\/\/tomaskrejh\.github\.io\/HockeyCoach\/(beta\/)?cviceni\/[\w-]+\.html(#[\w-]*)?$/i.test(u)) return {kind: "anim", src: u};   // 🎬 vlastní animace cvičení
   return {kind: "link", src: u};
 }

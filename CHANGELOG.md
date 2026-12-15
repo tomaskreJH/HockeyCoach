@@ -2,6 +2,59 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.65.1 (16. 12. 2026) – 🔧 Editor pohybu: opravy z kontroly
+> **Nasazení – kanál 🧪 BETA:** commit „v22.65.1“ do větve **`beta`**. Pravidla, funkce a data beze změny. Cache `hokej-beta-v179`. 🔒 Vyžadovat verzi: ne.
+
+**Opraveno**
+- Nová hráčka jde přidat i klepnutím na začátek jiné; bod dráhy jde dát na začátek vybrané.
+- ▶ Zkusit se přepne na ✏️ Kreslit (návrat k editaci, jedno přehrávání).
+- Nápověda bere délku kroku z `ANIM_STEP`.
+
+## v22.65 (16. 12. 2026) – 🎬 Editor pohybu cvičení, 🥅 brankářky samy
+> **Nasazení – kanál 🧪 BETA:** commit „v22.65“ do větve **`beta`**. **firestore.rules: nové nepovinné pole `drills.anim` (řetězec do 8000 znaků) – zveřejnit (AI přes firebase deploy).** Cloud Functions a data beze změny. Cache `hokej-beta-v178`. 🔒 Vyžadovat verzi: ne.
+
+**Pro trenéra**
+- **🎬 Nakreslit pohyb:** v úpravě cvičení ➕ hráčka (útočnice, obránkyně, brankářka, puk) → klepnout, kde začíná → klepat, kudy jede. ▶ Zkusit, 💾 Hotovo. V okně cvičení 🎬 Přehrát pohyb (pauza, zpomalení).
+- Hráčky nákres vidí v plánu tréninku a v 📚 Cvičení (kopie v plánu).
+- **🥅 Brankářky samy:** v bloku Společně bez linky pro brankářky se jim čas počítá jako chytání (při rozbruslení bruslení). Linku pro brankářky stačí zadat, jen když dělají něco vlastního.
+
+**Technické**
+- Nové: `domain/anim.js`, `views/anim-view.js`, `tests/anim.test.js`.
+- `domain/drills.js` pole `anim`; `domain/training-plan.js` `drillDx` kopíruje `anim`; `domain/skill-coverage.js` `skillsOf`, `domain/training-stats.js`; `views/drill-media.js` (bindAnim), `drills-view.js`, `trplan-view.js`, `drill-prep-view.js`, `trlive-view.js`; `firestore.rules` `drillOk`.
+
+## v22.64.1 (15. 12. 2026) – 🔧 Opravy z kontroly v22.64
+> **Nasazení – kanál 🧪 BETA:** commit „v22.64.1“ do větve **`beta`**. firestore.rules, Cloud Functions a data beze změny. Cache `hokej-beta-v177`. 🔒 Vyžadovat verzi: ne.
+
+**Opraveno**
+- 🥅 Brankářce se cvičení hráček nepočítá ani v pokrytí dovedností (`domain/skill-coverage.js`).
+- Rámeček animace s `sandbox="allow-scripts"`, odkaz animace jen `cviceni/<název>.html#…` (bez `..`).
+- `cviceni/animace.html`: neznámá adresa za # nespadne.
+- Živý trénink: brankářka bez své linky vidí „🥅 pro brankářky tu není linka“.
+
+## v22.64 (15. 12. 2026) – 🎬 Animace cvičení, 🥅 brankářky ve statistice, filtr banky
+> **Nasazení – kanál 🧪 BETA:** commit „v22.64“ do větve **`beta`**. firestore.rules, Cloud Functions a data beze změny. Cache `hokej-beta-v176`. 🔒 Vyžadovat verzi: ne.
+
+**Pro trenéra**
+- **🎬 Pohyblivý nákres cvičení:** odkaz na `cviceni/animace.html#…` se přehraje přímo v okně cvičení (pauza, zpomalení, titulky). Ve výběru cvičení značka 🎬.
+- **🥅 Brankářky:** v bloku Společně bez linky pro brankářky se brankářce už nepočítají cvičení hráček (bruslení, přihrávky, střelba). Platí i zpětně, počítá se při zobrazení.
+- **Banka → Filtry → Vhodné pro** (Celý tým / Stanoviště / Brankářky).
+
+**Technické**
+- `domain/training-plan.js` `laneOf`: brankářka (GK) nedostane otevřenou linku bloku Společně.
+- `domain/drills.js`: `mediaOf` druh `anim`, `drillFilter` pole `grp`; `views/drill-media.js` výška rámečku animace; `views/drills-view.js`, `views/drill-picker.js`.
+- Nové: `cviceni/animace.html` (statická stránka, bez knihoven).
+- Ověřeno: `npm test`.
+
+## v22.63.3 (13. 12. 2026) – 🔒 Bezpečnostní oprava závislostí Cloud Functions
+> **Nasazení – kanál 🧪 BETA:** commit „v22.63.3“ do větve **`beta`**. firestore.rules a data beze změny; kód Cloud Functions beze změny, změněn jen zámek závislostí `functions/package-lock.json`. Cache `hokej-beta-v175`. 🔒 Vyžadovat verzi: ne.
+
+**Pro trenéra**
+- Beze změny ovládání; bezpečnostní oprava.
+
+**Technické**
+- `functions/package-lock.json`: aktualizace závislostí funkcí bez změny hlavních verzí.
+- Ověřeno: `npm test`, `npm run smoke`, `npm run e2e`, načtení modulu funkcí.
+
 ## v22.63.2 (13. 12. 2026) – 🔧 Trénink, který začal a ještě neskončil, zůstane nahoře
 > **Nasazení – kanál 🧪 BETA:** commit „v22.63.2“ do větve **`beta`**. firestore.rules a Cloud Functions beze změny. Cache `hokej-beta-v174`. 🔒 Vyžadovat verzi: ne.
 

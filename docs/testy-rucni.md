@@ -569,3 +569,14 @@ Předpoklad: aspoň jeden budoucí trénink má plán s cvičeními (popis, obr�
 6. Zahájený a uzavřený zápas: změna odpovědi nominaci nemění.
 7. Odhlášení z aplikace (⚙️ → Odhlásit) → po novém přihlášení jiným účtem se data předchozího účtu neukážou ani offline.
 8. Cvičení s obrázkem a videem: obrázky i video se zobrazují; odkaz `http://` (bez s) už nejde uložit.
+
+## 64. v22.64 – 🎬 animace cvičení, 🥅 brankářky
+1. 📚 Banka → „1 na 1 od modré k modré – 4 kola“ → tlačítko videa: animace běží v okně, jde pauza a 🐢.
+2. Banka → Filtry → Vhodné pro → Brankářky: jen cvičení pro brankářky.
+3. 📈 Statistiky → 🏒 Trénink u brankářky: bloky Společně bez linky 🥅 se jí nepočítají.
+
+## 65. v22.65 – 🎬 editor pohybu, 🥅 brankářky
+1. Banka → ✏️ cvičení → 🎬 Nakreslit pohyb: ➕ Útočnice, klepnout začátek a 3 body, ▶ Zkusit, 💾 Hotovo, Uložit.
+2. Detail cvičení → 🎬 Přehrát pohyb: hráčka jede po dráze, ⏸ / 🐢 fungují.
+3. Vložit cvičení do plánu, jako hráčka 📚 Cvičení → 🎬 Přehrát pohyb.
+4. 📈 Trénink u brankářky: blok Společně bez linky 🥅 = 🧤 Brankářky, ne bruslení / střelba.

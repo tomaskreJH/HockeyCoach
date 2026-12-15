@@ -72,6 +72,7 @@ test("drillFilter: jen aktivní (nebo jen vyřazená), kategorie, dovednost, úr
   assert.deepEqual(ids({q: "smeru"}), ["d"], "hledá i v popisu");
   assert.deepEqual(ids({}, ["a"]), ["a", "d", "b"], "oblíbené nahoře");
   assert.deepEqual(ids({fav: true}, ["b"]), ["b"]);
+  assert.deepEqual(drillFilter([{id: "g", grp: ["gk"]}, {id: "h", grp: ["all"]}], {grp: "gk"}).map(d => d.id), ["g"], "filtr Vhodné pro");
   assert.deepEqual(drillFilter(undefined), []);
   assert.equal(fold("Člunkový BĚH"), "clunkovy beh");
 });
@@ -143,6 +144,10 @@ test("mediaOf: YouTube, Google Disk, soubor videa, ostatní odkaz, neplatné", a
   assert.deepEqual(mediaOf("https://x.cz/cviceni.webm"), {kind: "video", src: "https://x.cz/cviceni.webm"});
   assert.equal(mediaOf("https://x.cz/a.MP4?x=1").kind, "video");
   assert.equal(mediaOf("https://x.cz/plan.pdf").kind, "link");
+  assert.equal(mediaOf("https://tomaskrejh.github.io/HockeyCoach/beta/cviceni/animace.html#kolo1").kind, "anim");
+  assert.equal(mediaOf("https://tomaskrejh.github.io/HockeyCoach/cviceni/animace.html#x").kind, "anim");
+  assert.equal(mediaOf("https://tomaskrejh.github.io/HockeyCoach/cviceni/../index.html").kind, "link");
+  assert.equal(mediaOf("https://jiny.github.io/HockeyCoach/cviceni/a.html").kind, "link");
   assert.equal(mediaOf("javascript:alert(1)"), null);
   assert.equal(mediaOf(""), null);
 });
