@@ -8,7 +8,7 @@ import {armed, confirm2} from "../core/actions.js";
 import {S} from "../core/state.js";
 import {$, esc, failMsg, toast} from "../core/utils.js";
 import {HK} from "../data/storage.js";
-import {DRILLIMG_COLL, DRILL_COLL, DRILL_MAX, DUR_MAX, DUR_MIN, IMG_MAX, drillBlank, drillCanDelete, drillCopy, drillCounts, drillDoc, drillError, drillFilter, imgChanges, imgDoc} from "../domain/drills.js";
+import {DRILLIMG_COLL, DRILL_COLL, DRILL_MAX, DUR_MAX, DUR_MIN, IMG_MAX, drillBlank, drillCanDelete, drillCopy, drillCounts, mediaOf, drillDoc, drillError, drillFilter, imgChanges, imgDoc} from "../domain/drills.js";
 import {TRTPL_COLL} from "../domain/plan-reuse.js";
 import {TRPLAN_COLL, drillUsage} from "../domain/training-plan.js";
 import {animBtn, openAnimEditor} from "./anim-view.js";
@@ -69,12 +69,14 @@ function itemHtml(d, F) {
   const open = S.dro === d.id;
   return `<div class="it" data-dro="${esc(d.id)}" style="cursor:pointer;align-items:flex-start"><div style="flex:1">
 <b>${F.has(d.id) ? "⭐ " : ""}${esc(d.name)}</b>
-<div class="mu">${esc(CATS[d.cat] || "?")} · ${LEVELS[d.lvl] || ""} · ${+d.dur || "?"} min ${skIcons(d)}</div>
+<div class="mu">${LEVELS[d.lvl] || ""} · ${+d.dur || "?"} min ${skIcons(d)}${d.anim || (mediaOf(d.url) || {}).kind === "anim" ? " 🎬" : ""}${d.img && d.img.length ? " 📷" : ""}${d.url && (mediaOf(d.url) || {}).kind !== "anim" ? " ▶" : ""}${(d.grp || []).includes("gk") ? " 🧤" : ""}</div>
 ${open ? detailHtml(d, F) : ""}</div></div>`;
 }
 function listHtml() {
   const F = favs(), l = drillFilter(S.dr, S.drf, F);
-  return l.length ? l.map(d => itemHtml(d, F)).join("") : `<div class="msg">${S.dr.length ? "V tomto výběru nic není." : (canE() ? "Banka je zatím prázdná – začni tlačítkem 📥 Základní sada." : "Banka je zatím prázdná.")}</div>`;
+  // Seskupení pod nadpisy částí tréninku (pořadí CATS), uvnitř ⭐ a název jako dřív
+  const grp = Object.keys(CATS).map(c => [c, l.filter(d => d.cat === c)]).filter(([, x]) => x.length);
+  return l.length ? grp.map(([c, x]) => `<h3 style="margin:14px 0 4px">${esc(CATS[c])} <span class="mu">(${x.length})</span></h3>` + x.map(d => itemHtml(d, F)).join("")).join("") : `<div class="msg">${S.dr.length ? "V tomto výběru nic není." : (canE() ? "Banka je zatím prázdná – začni tlačítkem 📥 Základní sada." : "Banka je zatím prázdná.")}</div>`;
 }
 function filterHtml() {
   const f = S.drf, c = drillCounts(S.dr);

@@ -53,7 +53,7 @@ function readNew() {
 // ===== Vykreslení =====
 function listHtml() {
   const f = F(), fv = favs(), L = drillFilter(S.dr, {...f, arch: false}, fv);
-  return L.length ? L.slice(0, 120).map(d => `<button class="dpi ${d.id === P.cur ? "on" : ""}" data-dpi="${esc(d.id)}">${fv.has(d.id) ? "⭐ " : ""}<b>${esc(d.name)}</b><small>${esc(CATS[d.cat] || "")} · ${+d.dur || "?"} min · ${LEVELS[d.lvl] || ""}${d.meas ? " · ⏲ měření" : ""}${d.img && d.img.length ? " · 📷" : ""}${d.url || d.pdf ? (mediaOf(d.url) || {}).kind === "anim" ? " · 🎬" : " · ▶" : ""}</small></button>`).join("")
+  return L.length ? L.slice(0, 120).map(d => `<button class="dpi ${d.id === P.cur ? "on" : ""}" data-dpi="${esc(d.id)}">${fv.has(d.id) ? "⭐ " : ""}<b>${esc(d.name)}</b><small>${esc(CATS[d.cat] || "")} · ${+d.dur || "?"} min · ${LEVELS[d.lvl] || ""}${d.meas ? " · ⏲ měření" : ""}${d.img && d.img.length ? " · 📷" : ""}${d.url || d.pdf ? (mediaOf(d.url) || {}).kind === "anim" ? " · 🎬" : " · ▶" : ""}${d.anim ? " · 🎬" : ""}</small></button>`).join("")
     + (L.length > 120 ? `<div class="mu">… a dalších ${L.length - 120} – upřesni hledání.</div>` : "")
     : `<div class="mu" style="margin:10px 0">Nic nenalezeno – zkus jiné hledání nebo zruš filtr.</div><button class="p w" data-dpnew="1" style="min-height:52px">➕ Nové cvičení</button>`;
 }

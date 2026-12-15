@@ -1,10 +1,12 @@
 # STATUS – HockeyCoach
 
 ## Co se udělalo (16. 12. 2026)
+- v22.66 (beta): 📚 banka pod nadpisy částí tréninku s počtem, značky 🎬 📷 ▶ 🧤 (drills-view.js, drill-picker.js). Ověřil tester-aplikace (713/713, smoke, e2e). Počet použití vynechán (čtení všech plánů). Další krok: převod do main (PR).
 - v22.65 + v22.65.1 (beta): 🎬 editor pohybu cvičení (banka → 🎬 Nakreslit pohyb; pole drills.anim, kopie dx.anim pro hráčky), 🥅 brankářka ve Společně bez linky G = chytání (skillsOf, rozbruslení = bruslení). Pravidla s polem anim zveřejněna (záloha AI_TOM/bezpecnost/hockeycoach/zalohy-pravidel/firestore-2026-12-16-pred-v22.65.rules).
 - Ověřeno: tester-aplikace (713/713, smoke 8 rolí, e2e), kontrolor 2 kola bez vážného nálezu.
 - Změněné soubory: nové src/domain/anim.js, src/views/anim-view.js, tests/anim.test.js; upravené drills.js, training-plan.js, skill-coverage.js, training-stats.js, drill-media.js, drills-view.js, trplan-view.js, drill-prep-view.js, trlive-view.js, firestore.rules, verze a dokumentace.
-- Další krok: převod beta → main (PR), aby animace viděly hráčky ve stabilní verzi; pak přehlednost banky (nadpisy kategorií, počet použití).
+- Vydáno do main: PR #29 (merge ed0ba45), hráčky vidí nákresy ve stabilní verzi.
+- Další krok: přehlednost banky (nadpisy kategorií, počet použití).
 
 ## Co se udělalo (15. 12. 2026)
 - Trénink st 16. 12. (`trplan/0XbK427b8eFEyqyPIgHh`) zapsán podle zadání Tomáše: 5 rozbruslení, 12 skills, 7 Zrcadlo, 10 1 na 1 obrat, 9 2 na 1, 12 hra/bagno (55 min). Plán dřív neexistoval, nic nepřepsáno.
