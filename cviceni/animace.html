@@ -112,7 +112,28 @@ D.dvarohy = {n: "2 na 1 po straně z obou rohů", a: [...g1, ...g1.map(h => ({..
       [3, "Obránkyně ve středu mezi útočnicemi, hokejka do přihrávky."],
       [5.5, "Útočnice s pukem pro brankářku, obránkyně hlídá druhou útočnici."],
       [7, "Zakončení: střela nebo přihrávka a dorážka."]],
-  tips: ["Předpoklad: obránkyně startuje u červené čáry blíž k mantinelu; trenér upraví.", "Útočnice drží šířku, rozhodnou se do vstupu do kruhů.", "Skupiny se střídají, obě branky zároveň."]};
+  tips: ["Kdy jet a kdy nahrát: nahoře „2 na 1 – … JEĎ“ a „2 na 1 – … NAHRAJ“.", "Předpoklad: obránkyně startuje u červené čáry blíž k mantinelu; trenér upraví.", "Útočnice drží šířku, rozhodnou se do vstupu do kruhů.", "Skupiny se střídají, obě branky zároveň."]};
+
+// ===== 2 na 1: čtení obránkyně – kdy jet, kdy nahrát (jedna trojice, branka vpravo) =====
+const A2 = {k: R, t: "A2", p: [[0,95,62],[3,130,60],[5,155,55],[6.5,172,48],[7.5,180,46]]};
+D.jed = {n: "2 na 1 – obránkyně hlídá nahrávku → JEĎ a střílej",
+  a: [{k: R, t: "A1", p: [[0,95,24],[3,130,26],[5,155,32],[6.5,170,38],[7.3,176,40]]}, A2,
+      {k: P, t: "", r: 1.4, p: [[0,97,25],[3,132,27],[5,157,33],[6.5,172,39],[7.3,178,40],[7.8,188,42]]},
+      {k: O, t: "O", p: [[0,130,44],[3,148,46],[5,163,48],[6.5,174,47],[7.5,178,46]]},
+      {k: G, t: "G", p: [[0,186,42],[6,185,40],[7.8,186,41]]}],
+  c: [[0, "Obránkyně zůstává ve středu a hokejkou zavírá nahrávku."],
+      [3, "Hráčka s pukem to vidí: NENAHRÁVÁ, jede s pukem k brance."],
+      [6.5, "Střela. Nahrávka by skončila na hokejce obránkyně."]],
+  tips: ["Hokejka obránkyně v prostoru přihrávky = jeď sama.", "Spoluhráčka jede k brance na dorážku."]};
+D.nahraj = {n: "2 na 1 – obránkyně vyjede na puk → NAHRAJ",
+  a: [{k: R, t: "A1", p: [[0,95,24],[3,130,26],[5,150,30],[6.5,158,32],[7.5,162,30]]}, A2,
+      {k: P, t: "", r: 1.4, p: [[0,97,25],[3,132,27],[5,152,31],[5.6,154,32],[6.5,172,48],[7.5,180,46],[8,188,43]]},
+      {k: O, t: "O", p: [[0,130,44],[3,145,40],[5,153,34],[6.5,157,32],[7.5,160,32]]},
+      {k: G, t: "G", p: [[0,186,42],[6,185,38],[7.5,185,45],[8,186,45]]}],
+  c: [[0, "Obránkyně opustí střed a vyjede na hráčku s pukem."],
+      [5, "Teď je volná spoluhráčka: NAHRÁVKA po ledě na její hokejku."],
+      [6.5, "Spoluhráčka střílí, brankářka se musí přesunout."]],
+  tips: ["Nahrát až ve chvíli, kdy obránkyně jede na puk.", "Nahrávka po ledě, ne přes hokejku obránkyně; spoluhráčka drží hokejku na ledě."]};
 
 // ===== Hřiště =====
 const S = document.getElementById("rink"), NS = "http://www.w3.org/2000/svg";
