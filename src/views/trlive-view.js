@@ -200,7 +200,7 @@ function lanesHtml(b, at, X) {
   if (isBreak(b)) return `<div class="tlln tlbrk">☕ ${esc(b.brk || "Pauza")}</div>`;
   const T = laneTags(b), M = mine(b, at.round, X), list = (b.lanes || []).map((l, i) => ({l, t: T[i], m: M && M.includes(l.id)}));
   const show = M && M.length ? list.filter(x => x.m) : list, rest = M && M.length ? list.filter(x => !x.m) : [];
-  const head = M == null ? "▶ Teď" : M.length ? "▶ Teď · 📍 moje" : X.tid ? "▶ Teď · nevedeš žádnou linku" : (X.mine === GK ? "▶ Teď · 🥅 pro brankářky tu není linka" : "▶ Teď · tvoje skupina nemá linku");
+  const head = M == null ? "▶ Teď" : M.length ? "▶ Teď · 📍 moje" : X.tid ? "▶ Teď · nevedeš žádnou linku" : (X.mine === GK ? "▶ Teď · 🥅 brankářky chytají při cvičení hráček" : "▶ Teď · tvoje skupina nemá linku");
   return `<h3 class="tlsec">${head}</h3>${(M && !M.length ? list : show).map(x => laneHtml(b, x.l, x.t, at.round, X, x.m, at)).join("")}
 ${rest.length ? `<div class="mu" style="font-size:13px;margin-top:6px">Ostatní linky – kdo kde</div>${rest.map(x => overHtml(b, x.l, x.t, at, X)).join("")}<details><summary class="mu">Podrobnosti ostatních linek</summary>${rest.map(x => laneHtml(b, x.l, x.t, at.round, X, false, at)).join("")}</details>` : ""}`;
 }

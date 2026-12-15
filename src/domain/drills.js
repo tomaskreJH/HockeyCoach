@@ -4,6 +4,7 @@
 // Odkazy url / pdf se přehrají v náhledu (mediaOf – YouTube, Google Disk, .mp4 / .webm).
 // ===== Importy =====
 import {CATS, GROUPS, LEVELS, SKILLS, UNITS} from "../config/skills.js";
+import {animStr} from "./anim.js";
 
 // ===== Konstanty =====
 export const DRILL_COLL = "drills";
@@ -14,7 +15,7 @@ export const IMG_PX = 1280;                                          // delší 
 export const IMG_LEN = 700000;                                       // nejdelší data:URL obrázku (znaků; dokument Firestore má limit 1 MiB)
 export const DUR_MIN = 1, DUR_MAX = 60, DUR_DEF = 10;                 // délka cvičení v minutách
 // Pole dokumentu, která zapisuje formulář (by, at a arch zapisuje aplikace)
-export const DRILL_FIELDS = ["name", "cat", "sk", "lvl", "dur", "grp", "eq", "desc", "url", "pdf", "img", "meas"];
+export const DRILL_FIELDS = ["name", "cat", "sk", "lvl", "dur", "grp", "eq", "desc", "url", "pdf", "img", "meas", "anim"];
 
 // ===== Pomocné funkce =====
 const str = (v, max) => String(v == null ? "" : v).trim().slice(0, max);
@@ -57,11 +58,12 @@ export function drillDoc(x) {
     url: urlOk(u) ? u : "",
     pdf: urlOk(pf) ? pf : "",
     img: [...new Set((Array.isArray(d.img) ? d.img : []).filter(i => typeof i === "string" && /^[\w-]{1,40}$/.test(i)))].slice(0, IMG_MAX),
-    meas: d.meas && UNITS[d.meas.u] ? {u: d.meas.u, low: d.meas.low === true} : null
+    meas: d.meas && UNITS[d.meas.u] ? {u: d.meas.u, low: d.meas.low === true} : null,
+    anim: animStr(d.anim)
   };
 }
 // Prázdný formulář nového cvičení
-export const drillBlank = () => ({name: "", cat: "skill", sk: [], lvl: 1, dur: DUR_DEF, grp: ["all"], eq: "", desc: "", url: "", pdf: "", img: [], meas: null});
+export const drillBlank = () => ({name: "", cat: "skill", sk: [], lvl: 1, dur: DUR_DEF, grp: ["all"], eq: "", desc: "", url: "", pdf: "", img: [], meas: null, anim: ""});
 
 // ===== Obrázky =====
 // Rozměr zmenšeného obrázku: delší strana nejvýš max, poměr stran zachovaný, menší obrázek se nezvětšuje

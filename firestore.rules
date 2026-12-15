@@ -213,9 +213,10 @@ service cloud.firestore {
     // ===== 📚 Banka cvičení (modul Trénink): čte, zakládá / upravuje a maže se podle matice práv (modul drills); hostující nic =====
     // Dokument jen se známými poli; název 1–80 znaků, dovednosti a skupiny jako seznam, délka 1–60 min.
     function drillOk(d) {
-      return d.keys().hasOnly(['name', 'cat', 'sk', 'lvl', 'dur', 'grp', 'eq', 'desc', 'url', 'pdf', 'img', 'meas', 'by', 'at', 'arch'])
+      return d.keys().hasOnly(['name', 'cat', 'sk', 'lvl', 'dur', 'grp', 'eq', 'desc', 'url', 'pdf', 'img', 'meas', 'anim', 'by', 'at', 'arch'])
         && d.name is string && d.name.size() > 0 && d.name.size() <= 80 && d.cat is string && d.sk is list && d.grp is list
-        && d.dur is int && d.dur >= 1 && d.dur <= 60 && (!('img' in d) || (d.img is list && d.img.size() <= 3));
+        && d.dur is int && d.dur >= 1 && d.dur <= 60 && (!('img' in d) || (d.img is list && d.img.size() <= 3))
+        && (!('anim' in d) || (d.anim is string && d.anim.size() <= 8000));
     }
     match /drills/{id} {
       allow read: if can('drills', 'r');

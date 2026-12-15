@@ -2,6 +2,18 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.65 (16. 12. 2026) – 🎬 Editor pohybu cvičení, 🥅 brankářky samy
+> **Nasazení – kanál 🧪 BETA:** commit „v22.65“ do větve **`beta`**. **firestore.rules: nové nepovinné pole `drills.anim` (řetězec do 8000 znaků) – zveřejnit (AI přes firebase deploy).** Cloud Functions a data beze změny. Cache `hokej-beta-v178`. 🔒 Vyžadovat verzi: ne.
+
+**Pro trenéra**
+- **🎬 Nakreslit pohyb:** v úpravě cvičení ➕ hráčka (útočnice, obránkyně, brankářka, puk) → klepnout, kde začíná → klepat, kudy jede. ▶ Zkusit, 💾 Hotovo. V okně cvičení 🎬 Přehrát pohyb (pauza, zpomalení).
+- Hráčky nákres vidí v plánu tréninku a v 📚 Cvičení (kopie v plánu).
+- **🥅 Brankářky samy:** v bloku Společně bez linky pro brankářky se jim čas počítá jako chytání (při rozbruslení bruslení). Linku pro brankářky stačí zadat, jen když dělají něco vlastního.
+
+**Technické**
+- Nové: `domain/anim.js`, `views/anim-view.js`, `tests/anim.test.js`.
+- `domain/drills.js` pole `anim`; `domain/training-plan.js` `drillDx` kopíruje `anim`; `domain/skill-coverage.js` `skillsOf`, `domain/training-stats.js`; `views/drill-media.js` (bindAnim), `drills-view.js`, `trplan-view.js`, `drill-prep-view.js`, `trlive-view.js`; `firestore.rules` `drillOk`.
+
 ## v22.64.1 (15. 12. 2026) – 🔧 Opravy z kontroly v22.64
 > **Nasazení – kanál 🧪 BETA:** commit „v22.64.1“ do větve **`beta`**. firestore.rules, Cloud Functions a data beze změny. Cache `hokej-beta-v177`. 🔒 Vyžadovat verzi: ne.
 

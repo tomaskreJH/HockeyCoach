@@ -11,6 +11,7 @@ import {HK} from "../data/storage.js";
 import {DRILLIMG_COLL, DRILL_COLL, DRILL_MAX, DUR_MAX, DUR_MIN, IMG_MAX, drillBlank, drillCanDelete, drillCopy, drillCounts, drillDoc, drillError, drillFilter, imgChanges, imgDoc} from "../domain/drills.js";
 import {TRTPL_COLL} from "../domain/plan-reuse.js";
 import {TRPLAN_COLL, drillUsage} from "../domain/training-plan.js";
+import {animBtn, openAnimEditor} from "./anim-view.js";
 import {bindMedia, bindThumbs, imgForget, imgRemember, imgSrc, loadImgs, mediaHtml, shrinkImage, thumbsHtml} from "./drill-media.js";
 import {bindImportBtns, importBtnsHtml, importOpen, importView} from "./drill-import-view.js";
 import {render} from "./shell.js";
@@ -98,7 +99,7 @@ ${d.eq ? `<div class="mu">Pomůcky: ${esc(d.eq)}</div>` : ""}
 ${d.meas ? `<div class="mu">⏲ Měření: ${esc(measText(d.meas))}</div>` : ""}
 ${d.desc ? `<div style="white-space:pre-wrap;margin:6px 0">${esc(d.desc)}</div>` : ""}
 ${thumbsHtml(d.img, 96, render)}
-${d.url ? mediaHtml(d.url, "▶ Přehrát video") : ""}
+${animBtn(d.anim)}${d.url ? mediaHtml(d.url, "▶ Přehrát video") : ""}
 ${d.pdf ? mediaHtml(d.pdf, "📄 Zobrazit PDF") : ""}
 <div class="mu" style="font-size:12px;margin-top:4px">${d.by ? "Upravil(a) " + esc(d.by) : ""}${d.at ? " · " + esc(String(d.at).slice(0, 10)) : ""}</div>
 <div class="row" style="margin-top:8px;flex-wrap:wrap">
@@ -121,6 +122,7 @@ function formHtml(E) {
 <div class="row"><div><label>Délka (min, ${DUR_MIN}–${DUR_MAX})</label><input id="dfd" type="number" inputmode="numeric" min="${DUR_MIN}" max="${DUR_MAX}" value="${esc(d.dur)}"></div>
 <div style="flex:2"><label>Pomůcky</label><input id="dfe" maxlength="${DRILL_MAX.eq}" value="${esc(d.eq)}" placeholder="kužely, puky, …"></div></div>
 <label>Popis</label><textarea id="dfs" rows="5" maxlength="${DRILL_MAX.desc}">${esc(d.desc)}</textarea>
+<button class="s w" id="dfan" style="min-height:46px;margin:6px 0">🎬 ${d.anim ? "Upravit" : "Nakreslit"} pohyb</button>
 <label>▶ Odkaz na video (nepovinné – YouTube, Google Disk, soubor .mp4 / .webm; přehraje se v aplikaci)</label><input id="dfu" maxlength="${DRILL_MAX.url}" inputmode="url" value="${esc(d.url)}" placeholder="https://…">
 <label>📄 Odkaz na PDF (nepovinné – Google Disk týmového účtu, sdílení „Kdokoli s odkazem“)</label><input id="dfp" maxlength="${DRILL_MAX.url}" inputmode="url" value="${esc(d.pdf || "")}" placeholder="https://…">
 ${imgFormHtml(E)}
@@ -204,6 +206,8 @@ function bindForm(a) {
   tog("data-dsk", k => { S.dre.d.sk = flip(S.dre.d.sk, k); });
   tog("data-dgr", k => { S.dre.d.grp = flip(S.dre.d.grp, k); });
   tog("data-dlv", k => { S.dre.d.lvl = +k; });
+  const an = document.querySelector("#dfan");
+  if (an) an.onclick = () => { readForm(); openAnimEditor(S.dre.d.anim, v => { if (S.dre) { S.dre.d.anim = v; render(); } }); };
   $("#dfm").onchange = () => { readForm(); render(); };
   $("#dfx").onclick = () => { S.dre = null; render(); };
   $("#dfok").onclick = save;

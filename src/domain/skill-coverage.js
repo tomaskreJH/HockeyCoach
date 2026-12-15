@@ -41,16 +41,16 @@ export function groupDrills(plan, g, pg) {
   ((plan && plan.blocks) || []).forEach(b => {
     const gb = groupIn(b, g, pg === undefined ? null : pg);
     rotation(b).forEach(r => {
-      let lid = gb == null ? null : laneOf(b, r, gb);
+      let lid = gb == null ? null : laneOf(b, r, gb), gka = false;
       // Bez pětky: v bloku Společně linka pro všechny (bez skupin); na stanovištích nikde
-      if (lid == null && b.mode === "all" && gb !== GK) { const open = (b.lanes || []).find(l => !(l.grp || []).length); lid = open ? open.id : null; }
+      if (lid == null && b.mode === "all") { const open = (b.lanes || []).find(l => !(l.grp || []).length); lid = open ? open.id : null; gka = gb === GK && !!lid; }
       const l = (b.lanes || []).find(x => x.id === lid), seq = l && laneSeq(b, l);
       // Řada cvičení: každé cvičení své minuty (jen část v tomto kole)
       const parts = seq ? seqTimes(b, seq).map(x => ({d: x.drill, dn: x.dn, s: Math.max(0, Math.min(x.b, r.b) - Math.max(x.a, r.a))}))
         : l ? [{d: l.drill, dn: l.dn, s: r.b - r.a}] : [];
       parts.forEach(({d, dn, s: sec}) => {
         if (!d || !(sec > 0)) return;
-        const o = out[d] || (out[d] = {d, dn: String(dn || ""), min: 0});
+        const key = gka ? d + "|gk" : d, o = out[key] || (out[key] = gka ? {d, dn: String(dn || ""), min: 0, gk: true} : {d, dn: String(dn || ""), min: 0});
         o.min += sec / 60;
       });
     });
@@ -58,9 +58,11 @@ export function groupDrills(plan, g, pg) {
   return out;
 }
 // Minuty po dovednostech, které skupina g trénovala podle plánu (groupDrills × dovednosti cvičení z banky drills = mapa id → cvičení)
+// Dovednosti jednoho záznamu groupDrills: brankářka při cvičení hráček (gk) chytá, při rozbruslení bruslí jako ostatní
+export const skillsOf = (x, D) => { const d = D && D[x.d]; return !d ? [] : x.gk && d.cat !== "warm" ? ["gk"] : (d.sk || []); };
 export function groupSkills(plan, g, drills, pg) {
   const out = {}, D = drills || {};
-  Object.values(groupDrills(plan, g, pg)).forEach(x => { const d = D[x.d]; if (d) (d.sk || []).forEach(k => { out[k] = (out[k] || 0) + x.min; }); });
+  Object.values(groupDrills(plan, g, pg)).forEach(x => skillsOf(x, D).forEach(k => { out[k] = (out[k] || 0) + x.min; }));
   return out;
 }
 
