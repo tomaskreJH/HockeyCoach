@@ -146,6 +146,7 @@ test("mediaOf: YouTube, Google Disk, soubor videa, ostatní odkaz, neplatné", a
   assert.equal(mediaOf("https://x.cz/plan.pdf").kind, "link");
   assert.equal(mediaOf("https://tomaskrejh.github.io/HockeyCoach/beta/cviceni/animace.html#kolo1").kind, "anim");
   assert.equal(mediaOf("https://tomaskrejh.github.io/HockeyCoach/cviceni/animace.html#x").kind, "anim");
+  assert.equal(mediaOf("https://tomaskrejh.github.io/HockeyCoach/cviceni/../index.html").kind, "link");
   assert.equal(mediaOf("https://jiny.github.io/HockeyCoach/cviceni/a.html").kind, "link");
   assert.equal(mediaOf("javascript:alert(1)"), null);
   assert.equal(mediaOf(""), null);

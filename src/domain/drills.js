@@ -128,6 +128,6 @@ export function mediaOf(url) {
   m = /drive\.google\.com\/(?:file\/d\/|open\?(?:.*&)?id=|uc\?(?:.*&)?id=)([\w-]{10,})/i.exec(u);
   if (m) return {kind: "drive", src: "https://drive.google.com/file/d/" + m[1] + "/preview"};
   if (/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u)) return {kind: "video", src: u};
-  if (/^https:\/\/tomaskrejh\.github\.io\/HockeyCoach\/(beta\/)?cviceni\//i.test(u)) return {kind: "anim", src: u};   // 🎬 vlastní animace cvičení
+  if (/^https:\/\/tomaskrejh\.github\.io\/HockeyCoach\/(beta\/)?cviceni\/[\w-]+\.html(#[\w-]*)?$/i.test(u)) return {kind: "anim", src: u};   // 🎬 vlastní animace cvičení
   return {kind: "link", src: u};
 }

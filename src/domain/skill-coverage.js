@@ -43,7 +43,7 @@ export function groupDrills(plan, g, pg) {
     rotation(b).forEach(r => {
       let lid = gb == null ? null : laneOf(b, r, gb);
       // Bez pětky: v bloku Společně linka pro všechny (bez skupin); na stanovištích nikde
-      if (lid == null && b.mode === "all") { const open = (b.lanes || []).find(l => !(l.grp || []).length); lid = open ? open.id : null; }
+      if (lid == null && b.mode === "all" && gb !== GK) { const open = (b.lanes || []).find(l => !(l.grp || []).length); lid = open ? open.id : null; }
       const l = (b.lanes || []).find(x => x.id === lid), seq = l && laneSeq(b, l);
       // Řada cvičení: každé cvičení své minuty (jen část v tomto kole)
       const parts = seq ? seqTimes(b, seq).map(x => ({d: x.drill, dn: x.dn, s: Math.max(0, Math.min(x.b, r.b) - Math.max(x.a, r.a))}))

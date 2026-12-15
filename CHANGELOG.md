@@ -2,6 +2,15 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.64.1 (15. 12. 2026) – 🔧 Opravy z kontroly v22.64
+> **Nasazení – kanál 🧪 BETA:** commit „v22.64.1“ do větve **`beta`**. firestore.rules, Cloud Functions a data beze změny. Cache `hokej-beta-v177`. 🔒 Vyžadovat verzi: ne.
+
+**Opraveno**
+- 🥅 Brankářce se cvičení hráček nepočítá ani v pokrytí dovedností (`domain/skill-coverage.js`).
+- Rámeček animace s `sandbox="allow-scripts"`, odkaz animace jen `cviceni/<název>.html#…` (bez `..`).
+- `cviceni/animace.html`: neznámá adresa za # nespadne.
+- Živý trénink: brankářka bez své linky vidí „🥅 pro brankářky tu není linka“.
+
 ## v22.64 (15. 12. 2026) – 🎬 Animace cvičení, 🥅 brankářky ve statistice, filtr banky
 > **Nasazení – kanál 🧪 BETA:** commit „v22.64“ do větve **`beta`**. firestore.rules, Cloud Functions a data beze změny. Cache `hokej-beta-v176`. 🔒 Vyžadovat verzi: ne.
 

@@ -119,7 +119,7 @@ export function bindMedia(root) {
     box.style.cssText = "position:relative;width:100%;border-radius:10px;overflow:hidden;background:#000;" + (pdf || kind === "anim" ? "height:80vh" : "aspect-ratio:16/9");
     box.innerHTML = kind === "video"
       ? `<video src="${esc(src)}" controls playsinline autoplay style="width:100%;height:100%"></video>`
-      : `<iframe src="${esc(src)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="border:0;width:100%;height:100%"></iframe>`;
+      : `<iframe src="${esc(src)}"${kind === "anim" ? ' sandbox="allow-scripts"' : ""} allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="border:0;width:100%;height:100%"></iframe>`;
     b.replaceWith(box);
   });
 }

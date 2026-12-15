@@ -135,7 +135,7 @@ const at = (p, s) => { // poloha v čase s (lineárně mezi body)
   return p[p.length - 1];
 };
 function load() {
-  const id = D[location.hash.slice(1)] ? location.hash.slice(1) : "zrcadlo";
+  const h = location.hash.slice(1), id = Object.hasOwn(D, h) ? h : "zrcadlo";
   cur = D[id]; t = 0; run = true; rink();
   document.getElementById("tit").textContent = cur.n;
   document.getElementById("tips").innerHTML = cur.tips.map(x => "<li>" + x + "</li>").join("");
