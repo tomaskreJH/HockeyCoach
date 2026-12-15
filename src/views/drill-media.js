@@ -116,7 +116,7 @@ export function bindMedia(root) {
   root.querySelectorAll("[data-dmv]").forEach(b => b.onclick = () => {
     const i = b.dataset.dmv.indexOf("|"), kind = b.dataset.dmv.slice(0, i), src = b.dataset.dmv.slice(i + 1), pdf = /pdf/i.test(b.textContent);
     const box = document.createElement("div");
-    box.style.cssText = "position:relative;width:100%;border-radius:10px;overflow:hidden;background:#000;" + (pdf ? "height:70vh" : "aspect-ratio:16/9");
+    box.style.cssText = "position:relative;width:100%;border-radius:10px;overflow:hidden;background:#000;" + (pdf || kind === "anim" ? "height:80vh" : "aspect-ratio:16/9");
     box.innerHTML = kind === "video"
       ? `<video src="${esc(src)}" controls playsinline autoplay style="width:100%;height:100%"></video>`
       : `<iframe src="${esc(src)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="border:0;width:100%;height:100%"></iframe>`;

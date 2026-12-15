@@ -8,7 +8,7 @@ import {CATS, LEVELS, SKILLS} from "../config/skills.js";
 import {S} from "../core/state.js";
 import {esc, toast} from "../core/utils.js";
 import {HK} from "../data/storage.js";
-import {DRILL_MAX, DRILLIMG_COLL, DUR_MAX, DUR_MIN, IMG_MAX, drillFilter} from "../domain/drills.js";
+import {DRILL_MAX, DRILLIMG_COLL, DUR_MAX, DUR_MIN, IMG_MAX, drillFilter, mediaOf} from "../domain/drills.js";
 import {QUICK_DUR, quickDrill} from "../domain/training-impro.js";
 import {shrinkImage} from "./drill-media.js";
 import {writeDrill} from "./drills-view.js";
@@ -53,7 +53,7 @@ function readNew() {
 // ===== Vykreslení =====
 function listHtml() {
   const f = F(), fv = favs(), L = drillFilter(S.dr, {...f, arch: false}, fv);
-  return L.length ? L.slice(0, 120).map(d => `<button class="dpi ${d.id === P.cur ? "on" : ""}" data-dpi="${esc(d.id)}">${fv.has(d.id) ? "⭐ " : ""}<b>${esc(d.name)}</b><small>${esc(CATS[d.cat] || "")} · ${+d.dur || "?"} min · ${LEVELS[d.lvl] || ""}${d.meas ? " · ⏲ měření" : ""}${d.img && d.img.length ? " · 📷" : ""}${d.url || d.pdf ? " · ▶" : ""}</small></button>`).join("")
+  return L.length ? L.slice(0, 120).map(d => `<button class="dpi ${d.id === P.cur ? "on" : ""}" data-dpi="${esc(d.id)}">${fv.has(d.id) ? "⭐ " : ""}<b>${esc(d.name)}</b><small>${esc(CATS[d.cat] || "")} · ${+d.dur || "?"} min · ${LEVELS[d.lvl] || ""}${d.meas ? " · ⏲ měření" : ""}${d.img && d.img.length ? " · 📷" : ""}${d.url || d.pdf ? (mediaOf(d.url) || {}).kind === "anim" ? " · 🎬" : " · ▶" : ""}</small></button>`).join("")
     + (L.length > 120 ? `<div class="mu">… a dalších ${L.length - 120} – upřesni hledání.</div>` : "")
     : `<div class="mu" style="margin:10px 0">Nic nenalezeno – zkus jiné hledání nebo zruš filtr.</div><button class="p w" data-dpnew="1" style="min-height:52px">➕ Nové cvičení</button>`;
 }

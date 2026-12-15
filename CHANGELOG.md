@@ -2,6 +2,20 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.64 (15. 12. 2026) – 🎬 Animace cvičení, 🥅 brankářky ve statistice, filtr banky
+> **Nasazení – kanál 🧪 BETA:** commit „v22.64“ do větve **`beta`**. firestore.rules, Cloud Functions a data beze změny. Cache `hokej-beta-v176`. 🔒 Vyžadovat verzi: ne.
+
+**Pro trenéra**
+- **🎬 Pohyblivý nákres cvičení:** odkaz na `cviceni/animace.html#…` se přehraje přímo v okně cvičení (pauza, zpomalení, titulky). Ve výběru cvičení značka 🎬.
+- **🥅 Brankářky:** v bloku Společně bez linky pro brankářky se brankářce už nepočítají cvičení hráček (bruslení, přihrávky, střelba). Platí i zpětně, počítá se při zobrazení.
+- **Banka → Filtry → Vhodné pro** (Celý tým / Stanoviště / Brankářky).
+
+**Technické**
+- `domain/training-plan.js` `laneOf`: brankářka (GK) nedostane otevřenou linku bloku Společně.
+- `domain/drills.js`: `mediaOf` druh `anim`, `drillFilter` pole `grp`; `views/drill-media.js` výška rámečku animace; `views/drills-view.js`, `views/drill-picker.js`.
+- Nové: `cviceni/animace.html` (statická stránka, bez knihoven).
+- Ověřeno: `npm test`.
+
 ## v22.63.3 (13. 12. 2026) – 🔒 Bezpečnostní oprava závislostí Cloud Functions
 > **Nasazení – kanál 🧪 BETA:** commit „v22.63.3“ do větve **`beta`**. firestore.rules a data beze změny; kód Cloud Functions beze změny, změněn jen zámek závislostí `functions/package-lock.json`. Cache `hokej-beta-v175`. 🔒 Vyžadovat verzi: ne.
 

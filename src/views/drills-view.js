@@ -77,12 +77,13 @@ function listHtml() {
 }
 function filterHtml() {
   const f = S.drf, c = drillCounts(S.dr);
-  const n = [f.cat && CATS[f.cat], f.sk && SKILLS[f.sk], f.lvl && LEVELS[f.lvl], f.fav && "⭐ oblíbená", f.arch && "🗄 vyřazená"].filter(Boolean);
+  const n = [f.cat && CATS[f.cat], f.sk && SKILLS[f.sk], f.lvl && LEVELS[f.lvl], f.grp && GROUPS[f.grp], f.fav && "⭐ oblíbená", f.arch && "🗄 vyřazená"].filter(Boolean);
   return `<div class="row" style="align-items:center;flex-wrap:nowrap;margin-top:8px"><input id="drq" placeholder="🔍 Hledat v názvu, pomůckách a popisu" value="${esc(f.q || "")}" style="flex:1;margin:0"><button class="s" id="drfo" style="flex:none">Filtry ${foOpen ? "▴" : "▾"}</button></div>
 <div class="mu" style="margin:6px 0">${n.length ? esc(n.join(" · ")) + ' <button class="s" id="drfx" style="padding:4px 10px">✕ Zrušit</button>' : "Všechna aktivní cvičení"}</div>
 ${foOpen ? `<h3>Kategorie</h3><div class="chips">${Object.entries(CATS).map(([k, t]) => chip(f.cat === k, `data-fc="${k}"`, esc(t) + " (" + (c.cat[k] || 0) + ")")).join("")}</div>
 <h3>Dovednost</h3><div class="chips">${Object.entries(SKILLS).map(([k, t]) => chip(f.sk === k, `data-fs="${k}"`, esc(t) + " (" + (c.sk[k] || 0) + ")")).join("")}</div>
 <h3>Úroveň</h3><div class="chips">${Object.entries(LEVELS).map(([k, t]) => chip(String(f.lvl) === k, `data-fl="${k}"`, esc(t))).join("")}</div>
+<h3>Vhodné pro</h3><div class="chips">${Object.entries(GROUPS).map(([k, t]) => chip(f.grp === k, `data-fg="${k}"`, esc(t))).join("")}</div>
 <h3>Další</h3><div class="chips">${chip(f.fav, 'data-ff="1"', "⭐ Jen oblíbená")}${chip(f.arch, 'data-fa="1"', "🗄 Vyřazená")}</div>` : ""}`;
 }
 
@@ -219,7 +220,7 @@ function bindList(a) {
   const fx = document.querySelector("#drfx");
   if (fx) fx.onclick = () => { S.drf = {}; render(); };
   const set = (attr, key, val) => a.querySelectorAll("[" + attr + "]").forEach(b => b.onclick = () => { const v = val(b.getAttribute(attr)); S.drf[key] = S.drf[key] === v ? undefined : v; S.dro = null; render(); });
-  set("data-fc", "cat", v => v); set("data-fs", "sk", v => v); set("data-fl", "lvl", v => +v);
+  set("data-fc", "cat", v => v); set("data-fs", "sk", v => v); set("data-fl", "lvl", v => +v); set("data-fg", "grp", v => v);
   set("data-ff", "fav", () => true); set("data-fa", "arch", () => true);
   const nw = document.querySelector("#drnew");
   if (nw) nw.onclick = () => { S.dre = draft(null, drillBlank()); render(); window.scrollTo(0, 0); };

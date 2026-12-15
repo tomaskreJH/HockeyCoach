@@ -323,6 +323,7 @@ export function laneOf(block, round, g) {
   if (g == null) return null;
   const hit = Object.entries((round && round.lanes) || {}).find(([, grp]) => grp.includes(g));
   if (hit) return hit[0];
-  if (block.mode === "all") { const open = L.find(l => !(l.grp || []).length); return open ? open.id : null; }
+  // brankářka nedostane linku hráček (jinak by se jí počítalo bruslení, přihrávky a střelba), jen svou linku s 🥅
+  if (block.mode === "all" && g !== GK) { const open = L.find(l => !(l.grp || []).length); return open ? open.id : null; }
   return null;
 }

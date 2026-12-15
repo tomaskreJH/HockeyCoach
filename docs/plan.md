@@ -28,6 +28,7 @@ Hotové fáze a jejich rozhodnutí: `CHANGELOG.md` (starší `docs/archiv/CHANGE
 - **v22.13:** okno hráčky 8 dní zpět a 15 dopředu, vzdálenější budoucnost až ⬇ Načíst další (`farListen`); 🕘 historie přihlášek se čte až po klepnutí na tlačítko.
 - **v22.24:** 📉 pokladna na vyžádání – správce pokladny, který je i trenér, čte `charges` a `cash` až při otevření pokladny (volba zařízení v ⚙️ → 💾 Data); přehled v Domů z `debtors` a `requests`. v22.25: 🟢 přehled online / poslední aktivita pro managera (kolekce `seen`, čte se jen při otevření seznamu členů).
 - **v22.37:** 📉 okno i pro `matches` (pole `date`, stejné dny jako události): starší zápasy z paměti zařízení, pás 60 dní ověřován týdně, 🔄 Aktualizovat zápasy ve Statistikách; zápis do staršího zápasu obnoví archiv z paměti (`archTouch`).
+- **v22.64:** 🎬 animace cvičení v rámečku (`cviceni/animace.html`), 🥅 brankářka bez vlastní linky nedostane linku hráček (statistika i zpětně), filtr banky Vhodné pro.
 - **v22.63.3:** 🔒 bezpečnostní oprava závislostí Cloud Functions, aplikace beze změny.
 - **v22.62:** 🧪 automatický test v emulátoru (`npm run e2e`, `tests/e2e/`), aplikace beze změny.
 - **v22.61:** 🏒 odhlášení po nominaci: nominace a sestava se přepočítají z načtené docházky (bez dalšího čtení databáze); bezpečnostní opravy.
