@@ -76,6 +76,44 @@ const D = {
   }
 };
 
+// ===== 1 na 1 od modré k modré: 4 kola, tři dvojice vedle sebe (dráhy y) =====
+const R = "#d33", O = "#2a6ad8", G = "#1a9a4a", P = "#111";
+const kolo = (n, fa, fo, c, tips) => ({n, c, tips, a: [18, 42, 66].flatMap(y => [
+  {k: R, t: "A", p: fa(y)}, {k: P, t: "", r: 1.4, p: fa(y).map(([s, x, yy]) => [s, x + 2, yy + 1])}, {k: O, t: "O", p: fo(y)}])});
+const NAV2 = "Útočnice s pukem startují na své modré, obránkyně na druhé modré. Každá útočnice má svou obránkyni. Bez brankářek.";
+Object.assign(D, {
+  kolo1: kolo("1 na 1 – kolo 1: objeď stojící obránkyni",
+    y => [[0,75,y],[3,113,y],[4,124,y-7],[5.5,140,y-5],[7,158,y]], y => [[0,125,y],[7,125,y]],
+    [[0, NAV2], [3, "Obránkyně stojí. Útočnice ji objede s pukem (klička, změna směru)."]],
+    ["Útočnice: rychlost před obránkyní, puk chránit tělem.", "Kolo pro útočnice; obránkyně vidí, jak rychle je stojící hráčka objetá."]),
+  kolo2: kolo("1 na 1 – kolo 2: obránkyně vyjede proti (ukázka chyby)",
+    y => [[0,75,y],[2.5,95,y],[3.3,103,y+7],[5,128,y+6],[7,158,y]], y => [[0,125,y],[2.5,101,y],[3.5,97,y],[5,100,y]],
+    [[0, "Obránkyně vyjede vpřed PROTI útočnici s pukem."], [3, "❌ Největší chyba: útočnice ji v rychlosti objede a má volnou cestu."]],
+    ["Krátké kolo, jen ať každá zažije, proč se to nedělá.", "Po kole vysvětlit: proti útočnici s pukem se nevyjíždí."]),
+  kolo3: kolo("1 na 1 – kolo 3: rozjeď se vzad a odsouvej",
+    y => [[0,75,y],[3,110,y],[6,145,y-3],[7.5,160,y-7]], y => [[0,125,y],[3,135,y],[6,152,y-4],[7.5,163,y-8]],
+    [[0, "Obránkyně se hned rozjede VZAD (couvá), útočnice jede proti ní."], [3, "Odstup na délku hokejky, rychlost jako útočnice, hokejka na puk."], [6, "Zavřít odstup a vytlačit útočnici ke kraji."]],
+    ["Nezastavit se, nečekat.", "Necouvat s velkým odstupem: odstup = délka hokejky."]),
+  kolo4: kolo("1 na 1 – kolo 4: vyjeď, obrat, odcouvej",
+    y => [[0,75,y],[2,92,y],[2.7,99,y],[6,140,y-3],[7.5,158,y-7]], y => [[0,125,y],[2,109,y],[2.7,107,y],[6,150,y-4],[7.5,162,y-8]],
+    [[0, "Obránkyně jede chvíli vpřed (jako ve hře, když se vrací)."], [2, "Včas OBRAT a přechod na couvání vzad, dřív než je útočnice u ní."], [3.5, "Couvá na délku hokejky a odsouvá útočnici ke kraji."]],
+    ["Obrat dřív, ne až když je útočnice u ní.", "Po obratu hned stejná rychlost jako útočnice."])
+});
+// ===== 2 na 1 po straně z obou rohů (druhá trojice zrcadlově z protějšího rohu na druhou branku) =====
+const m = p => p.map(([s, x, y]) => [s, 200 - x, 85 - y]);
+const g1 = [
+  {k: R, t: "A1", p: [[0,18,72],[3,90,77],[5.5,140,72],[7,163,62]]},
+  {k: R, t: "A2", p: [[0,22,62],[3,90,58],[5.5,140,50],[7,170,46],[8,180,44]]},
+  {k: P, t: "", r: 1.4, p: [[0,20,73],[3,92,78],[5.5,142,73],[7,165,63],[7.6,182,45],[8,182,45]]},
+  {k: O, t: "O", p: [[0,110,52],[3,132,54],[5.5,155,54],[7,170,50],[8,178,47]]},
+  {k: G, t: "G", p: [[0,186,42],[6,185,48],[8,186,44]]}];
+D.dvarohy = {n: "2 na 1 po straně z obou rohů", a: [...g1, ...g1.map(h => ({...h, p: m(h.p)}))],
+  c: [[0, "Dvě útočnice vyjedou z rohu podél mantinelu, obránkyně couvá. Současně totéž z protějšího rohu na druhou branku."],
+      [3, "Obránkyně ve středu mezi útočnicemi, hokejka do přihrávky."],
+      [5.5, "Útočnice s pukem pro brankářku, obránkyně hlídá druhou útočnici."],
+      [7, "Zakončení: střela nebo přihrávka a dorážka."]],
+  tips: ["Předpoklad: obránkyně startuje u červené čáry blíž k mantinelu; trenér upraví.", "Útočnice drží šířku, rozhodnou se do vstupu do kruhů.", "Skupiny se střídají, obě branky zároveň."]};
+
 // ===== Hřiště =====
 const S = document.getElementById("rink"), NS = "http://www.w3.org/2000/svg";
 const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); S.appendChild(e); return e; };
