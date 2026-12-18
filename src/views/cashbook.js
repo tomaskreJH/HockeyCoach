@@ -109,7 +109,7 @@ ${outFields}<label>Poznámka</label><input data-cf="note" value="${esc(f.note)}"
 function rowHtml(x, cfg, two) {
   const key = "cb" + x.id, arm = S.cf === key, del = `<button class="d" data-cbd="${x.id}" title="Stornovat pohyb" style="padding:8px 10px;${arm ? "background:var(--no);color:#fff" : ""}">${arm ? "Storno? Klepni znovu" : "🗑"}</button>`;
   if (isTr(x)) {
-    const sign = fa ? (trFrom(x) === fa ? "−" : "+") : "", col = fa ? (trFrom(x) === fa ? "var(--no)" : "var(--ok)") : "var(--a2)";
+    const sign = fa ? (trFrom(x) === fa ? "−" : "+") : "", col = fa ? (trFrom(x) === fa ? "var(--no)" : "var(--ok)") : "var(--ac)"; // --a2 je barva pozadí, jako text nečitelná
     return `<div class="ev" style="align-items:center"><div class="t">${x.d ? fd(x.d) : "–"}</div><div class="b">🔁 Převod ${esc(ACC[trFrom(x)])} → ${esc(ACC[trTo(x)])}${x.note ? `<div class="mu">${esc(x.note)}</div>` : ""}</div><b style="color:${col};white-space:nowrap">${sign}${kc(+x.amt || 0)}</b>${del}</div>`;
   }
   const nm = pn(x.mid, {staff: true, fb: ""}), ab = about(x);

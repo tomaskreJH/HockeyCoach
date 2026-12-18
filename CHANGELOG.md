@@ -2,6 +2,15 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.68 (18. 12. 2026) – 🔁 Čitelné převody mezi účty
+> **Nasazení – kanál 🧪 BETA:** commit „v22.68“ do větve **`beta`**. Pravidla, funkce a data beze změny. Cache `hokej-beta-v182`.
+
+**Pro správce pokladny**
+- 🏦 Pokladna: částka u převodu mezi účty (bez vybraného účtu) byla napsaná barvou pozadí a nebyla vidět. Nově má barvu zvýraznění, čitelnou ve světlém i tmavém vzhledu.
+
+**Technické**
+- `views/cashbook.js` (`rowHtml`): `var(--a2)` → `var(--ac)`.
+
 ## v22.67 (18. 12. 2026) – ⬇️ Export docházky do CSV
 > **Nasazení – kanál 🧪 BETA:** commit „v22.67“ do větve **`beta`**. Pravidla, funkce a data beze změny, čtení databáze beze změny (export bere docházku už načtenou v zařízení). Cache `hokej-beta-v181`. 🔒 Vyžadovat verzi: ne. ⚠️ SAHÁ NA PLATBY (jen soubor `views/money.js`, výpočty plateb beze změny).
 

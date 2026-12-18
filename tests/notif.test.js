@@ -171,9 +171,9 @@ test("náklady: messaging SDK se při spuštění nenačítá (jen dynamicky př
   assert.equal((main.match(/HK\.notif\.sync\(\)/g) || []).length, 1);
 });
 
-test("verze: sw.js cache a verze aplikace se shodují s číslem 22.67", () => {
-  assert.match(read("sw.js"), /const VER = "181"/);
-  assert.match(read("src/core/app-version.js"), /22.67/);
+test("verze: sw.js cache a verze aplikace se shodují s číslem 22.68", () => {
+  assert.match(read("sw.js"), /const VER = "182"/);
+  assert.match(read("src/core/app-version.js"), /22.68/);
 });
 
 // ===== Chyby zapnutí (v22.56) =====
