@@ -11,6 +11,7 @@ import {HK} from "../data/storage.js";
 import {CAT_SALARY, STAFF_PAY, TR, accName, forYm, isDay, trFrom, trTo, accOf, cashAcc, chargeMsg, payMsg, cashCfg, cashOfMonth, catSums, chargesOfMonth, contribEid, contribPlan, contribRows, contribYm, csvNum, fmtDue, fxPct, isContrib, kc, monthRows, overdue, r2, restOf, salaryDay, salaryRows, ymAdd, ymLabel, ymNow, ymOk, ymShort} from "../domain/cash.js";
 import {applyDebtors, debtorPlanFor} from "../domain/debtors.js";
 import {mirrorStaffAt} from "../domain/dual-member.js";
+import {isNos} from "../domain/attendance.js";
 import {monthEconomy} from "../domain/economy.js";
 import {econData} from "./payments.js";
 import {render} from "./shell.js";
@@ -175,7 +176,7 @@ function overviewHtml() {
 
 // ===== Vykreslení: CSV =====
 function csvHtml() {
-  return `<div class="cd"><h2>⬇️ Export (CSV pro Excel)</h2><div class="row"><button class="s" data-mcsv="cash-y">Pohyby ${esc(yr)}</button><button class="s" data-mcsv="cash">Všechny pohyby</button></div><div class="row" style="margin-top:8px"><button class="s" data-mcsv="ch">Předpisy</button><button class="s" data-mcsv="mon">Přehled po měsících</button></div></div>`;
+  return `<div class="cd"><h2>⬇️ Export (CSV pro Excel)</h2><div class="row"><button class="s" data-mcsv="cash-y">Pohyby ${esc(yr)}</button><button class="s" data-mcsv="cash">Všechny pohyby</button></div><div class="row" style="margin-top:8px"><button class="s" data-mcsv="ch">Předpisy</button><button class="s" data-mcsv="mon">Přehled po měsících</button><button class="s" data-mcsv="att">Docházka</button></div></div>`;
 }
 // Sestavení a stažení CSV
 function exportCsv(kind) {
@@ -185,6 +186,13 @@ function exportCsv(kind) {
       const rows = [...S.ch].sort((a, b) => (a.due || "").localeCompare(b.due || ""));
       return {name: "predpisy", rows: [["Osoba", "Druh", "Událost / měsíc", "Částka", "Zaplaceno", "Zbývá", "Splatnost", "VS", "Účet", "Zpráva pro příjemce", "Výjimka z blokace"],
         ...rows.map(x => [nm(x.mid, {staff: true, fb: x.mid || "", cap: false}), isContrib(x) ? "Příspěvek" : x.kind === "event" ? "Událost" : (x.kind || ""), plainEvent(x.eid), csvNum(+x.amt || 0), csvNum(Math.min(+x.paid || 0, +x.amt || 0)), csvNum(restOf(x)), (x.due || "").replace("T", " "), x.vs || "", accName(cfg, accOf(x, cfg)), chargeMsg(x, S), x.exc ? "ano" : ""])]};
+    }
+    // Docházka: jedna odpověď = jeden řádek (událost, osoba, odpověď, 🚫 nedorazila, důvod), řazeno podle data události
+    if (kind === "att") {
+      const ST_TXT = {yes: "Jde", no: "Nejde", maybe: "Možná"}, dateOf = a => a.d || (S.ev.find(x => x.id === a.eid) || S.ma.find(x => x.id === a.eid) || {}).date || "";
+      const rows = [...S.at].sort((a, b) => dateOf(a).localeCompare(dateOf(b)) || String(a.eid).localeCompare(String(b.eid)));
+      return {name: "dochazka", rows: [["Datum", "Událost", "Osoba", "Odpověď", "Nedorazila bez omluvy", "Důvod", "Zapsal"],
+        ...rows.map(a => [dateOf(a), plainEvent(a.eid), nm(a.pid, {staff: true, fb: a.pid || "", cap: false}), ST_TXT[a.st] || a.st || "", isNos(a) ? "ano" : "", a.reason || "", a.by || ""])]};
     }
     if (kind === "mon") return {name: "pokladna-mesice", rows: [["Měsíc", "Příjmy", "Výdaje", "Saldo", "Zůstatek"], ...monthRows(S.cs).map(r => [r.ym, csvNum(r.in), csvNum(r.out), csvNum(r.net), csvNum(r.bal)])]};
     const src = S.cs.filter(x => (x.k === "in" || x.k === "out" || x.k === TR) && (kind !== "cash-y" || String(x.d || "").startsWith(yr))).sort((a, b) => (a.d || "").localeCompare(b.d || ""));
