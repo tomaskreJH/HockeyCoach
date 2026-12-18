@@ -2,6 +2,17 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.67 (18. 12. 2026) – ⬇️ Export docházky do CSV
+> **Nasazení – kanál 🧪 BETA:** commit „v22.67“ do větve **`beta`**. Pravidla, funkce a data beze změny, čtení databáze beze změny (export bere docházku už načtenou v zařízení). Cache `hokej-beta-v181`. 🔒 Vyžadovat verzi: ne. ⚠️ SAHÁ NA PLATBY (jen soubor `views/money.js`, výpočty plateb beze změny).
+
+**Pro správce pokladny**
+- Team → 📅 Měsíce → ⬇️ Export (CSV pro Excel) → **Docházka**: jeden řádek = jedna odpověď (datum, událost, osoba, Jde / Nejde / Možná, nedorazila bez omluvy, důvod, kdo zapsal), řazeno podle data.
+
+**Technické**
+- `views/money.js` (`csvHtml`, `exportCsv` druh `att`), `isNos` z `domain/attendance.js`.
+
+**Ověřeno:** `npm test` 711 / 713 (2 selhání testů pravidel jsou stejná i bez této změny – porovnání textu `firestore.rules` při převodu konců řádků ve Windows), `npm run smoke` všechny role bez chyb.
+
 ## v22.66 (16. 12. 2026) – 📚 Přehlednější banka cvičení
 > **Nasazení – kanál 🧪 BETA:** commit „v22.66“ do větve **`beta`**. Pravidla, funkce a data beze změny, čtení databáze beze změny. Cache `hokej-beta-v180`. 🔒 Vyžadovat verzi: ne.
 
