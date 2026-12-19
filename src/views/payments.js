@@ -23,7 +23,7 @@ export const evOfMatch = m => ({id: m.id, type: "match", raw: m, cx: cxOf(m.id, 
 // Přihlášené hráčky události bez brankářek (dělitel ceny)
 // Přihlášené hráčky (bez brankářek) se skupinou plateb platnou v den události (historie grpH; bez historie beze změny)
 const evDate = eid => ((S.ev.find(x => x.id === eid) || S.ma.find(x => x.id === eid)) || {}).date || "";
-const players = eid => asOf(goingOf(eid).map(id => pl(id)).filter(p => p && !isG(p)), evDate(eid));
+export const players = eid => asOf(goingOf(eid).map(id => pl(id)).filter(p => p && !isG(p)), evDate(eid));
 const evPath = ev => (ev.type === "match" ? "matches/" : "events/") + ev.id;
 const auditDoc = (eid, act, note) => ({ts: new Date().toISOString(), by: who(), eid, act, note: note || ""});
 const dueDays = (cfg, tpl) => { const t = cfg.tpls[tpl]; return t && t.dueDays != null ? t.dueDays : cfg.due.ev; };
@@ -284,7 +284,7 @@ function closedHtml(ev, st, err) {
   watchAudit(ev.id);   // 📉 záznamy auditu jen této události (poslech na vyžádání)
   const logs = S.au.filter(x => x.eid === ev.id).sort((a, b) => (b.ts || "").localeCompare(a.ts || "")).slice(0, 5)
     .map(x => `<div class="mu">${new Date(x.ts).toLocaleString("cs-CZ")} · ${esc(x.act === "close" ? "uzavřeno" : x.act === "reopen" ? "znovu otevřeno" : x.act === "exc" ? "výjimka udělena" : x.act === "exc-off" ? "výjimka zrušena" : x.act)} · ${esc(x.by || "")}${x.note ? " · " + esc(x.note) : ""}</div>`).join("");
-  return `<div class="cd"><h2>💰 Pokladna – uzavřeno</h2>${err}<div class="mu" style="margin-bottom:6px">Uzavřeno ${st.at ? new Date(st.at).toLocaleString("cs-CZ") : "–"} (${esc(st.by || "")}). Náklady ${kc(+st.total || 0)}, předepsáno ${kc(+st.collect || 0)}, hráček v poli ${+st.n || 0}. Nic se samo nepřepočítává.</div>
+  return `<div class="cd" id="cew"><h2>💰 Pokladna – uzavřeno</h2>${err}<div class="mu" style="margin-bottom:6px">Uzavřeno ${st.at ? new Date(st.at).toLocaleString("cs-CZ") : "–"} (${esc(st.by || "")}). Náklady ${kc(+st.total || 0)}, předepsáno ${kc(+st.collect || 0)}, hráček v poli ${+st.n || 0}. Nic se samo nepřepočítává.</div>
 ${closedEcon(ev, st)}<div class="mu" style="margin:6px 0"><b>Zaplaceno ${kc(got)} z ${kc(tot)}</b></div>${rows || '<div class="mu">Nikdo neplatí.</div>'}
 <button class="${S.cf === "ro" + ev.id ? "d" : "s"} w" id="cero" style="margin-top:10px;min-height:48px;${S.cf === "ro" + ev.id ? "background:var(--no);color:#fff" : ""}">${S.cf === "ro" + ev.id ? "Opravdu znovu otevřít? Klepni znovu" : "↩ Znovu otevřít (úprava vyúčtování)"}</button>${logs ? `<h3>Záznamy</h3>${logs}` : ""}</div>`;
 }

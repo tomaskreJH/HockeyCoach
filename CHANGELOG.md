@@ -2,6 +2,21 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.69 (19. 12. 2026) – 🧾 Čeká na vyúčtování
+> **Nasazení – kanál 🧪 BETA:** commit „v22.69“ do větve **`beta`**. Pravidla, funkce a data beze změny, čtení databáze beze změny (jen už načtené události, docházka, evcash a nastavení). Cache `hokej-beta-v183`. 🔒 Vyžadovat verzi: ne. ⚠️ SAHÁ NA PLATBY (jen zobrazení a navigace, výpočty plateb a zápisy beze změny).
+
+**Pro správce pokladny**
+- Team → 💰 Platby: karta „⚠️ Neuzavřená vyúčtování“ (jen události s uloženým vyúčtováním) nahrazena seznamem **🧾 Čeká na vyúčtování**: všechny proběhlé, nezrušené a neuzavřené události (tréninky i zápasy), kde jsou náklady (z uloženého vyúčtování, jinak ze šablony) nebo platící přihlášené hráčky. Od nejstarší, v záhlaví počet, v řádku datum, šablona, náklady a počet přihlášených. Venkovní zápas bez nákladů a bez platících se nezobrazí.
+- Klepnutí na řádek otevře událost rovnou u karty 💰 Pokladna (pokladna se případně načte).
+- Po uzavření vyúčtování události otevřené ze seznamu: **➡ Další nevyúčtovaná (zbývá N)** a **← Zpět na seznam**. Návrat do Plateb posune na seznam, ne na začátek stránky.
+- 🏠 Domů → 💰 Pokladna týmu: řádek „🧾 Čeká na vyúčtování: N“ (jen když N > 0), klepnutím se otevře seznam.
+
+**Technické**
+- Nový `domain/unsettled.js` (`unsettled`, `isOver`, `nextUnsettled`), `endMs` z `domain/home-summary.js` exportováno; nový `views/unsettled-view.js`; `payments.js` exportuje `players`, uzavřená karta pokladny má `id="cew"`. Stav `S.unq`, `S.scew`, `S.scul`.
+- Testy: `tests/unsettled.test.js` (8 testů), nápověda (část Pokladna) a `docs/testy-rucni.md` kap. 66.
+
+**Ověřeno:** `npm test` 721 / 721, `npm run smoke` všechny role bez chyb.
+
 ## v22.68 (18. 12. 2026) – 🔁 Čitelné převody mezi účty
 > **Nasazení – kanál 🧪 BETA:** commit „v22.68“ do větve **`beta`**. Pravidla, funkce a data beze změny. Cache `hokej-beta-v182`.
 

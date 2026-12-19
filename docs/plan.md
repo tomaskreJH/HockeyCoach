@@ -28,6 +28,7 @@ Hotové fáze a jejich rozhodnutí: `CHANGELOG.md` (starší `docs/archiv/CHANGE
 - **v22.13:** okno hráčky 8 dní zpět a 15 dopředu, vzdálenější budoucnost až ⬇ Načíst další (`farListen`); 🕘 historie přihlášek se čte až po klepnutí na tlačítko.
 - **v22.24:** 📉 pokladna na vyžádání – správce pokladny, který je i trenér, čte `charges` a `cash` až při otevření pokladny (volba zařízení v ⚙️ → 💾 Data); přehled v Domů z `debtors` a `requests`. v22.25: 🟢 přehled online / poslední aktivita pro managera (kolekce `seen`, čte se jen při otevření seznamu členů).
 - **v22.37:** 📉 okno i pro `matches` (pole `date`, stejné dny jako události): starší zápasy z paměti zařízení, pás 60 dní ověřován týdně, 🔄 Aktualizovat zápasy ve Statistikách; zápis do staršího zápasu obnoví archiv z paměti (`archTouch`).
+- **v22.69:** 🧾 Čeká na vyúčtování: `domain/unsettled.js` (výběr proběhlých nevyúčtovaných událostí z už načtených dat), `views/unsettled-view.js` (karta v Platbách, ➡ Další nevyúčtovaná, řádek na Domů); čtení databáze beze změny.
 - **v22.66:** 📚 banka seskupená podle částí tréninku (`drills-view.js` listHtml), značky 🎬 📷 ▶ 🧤; počet použití vynechán (čtení všech plánů).
 - **v22.65:** 🎬 editor pohybu cvičení (`domain/anim.js`, `views/anim-view.js`, pole `anim` v drills a dx), 🥅 brankářka ve Společně bez linky 🥅 = chytání (`skillsOf`), firestore.rules: pole anim.
 - **v22.64:** 🎬 animace cvičení v rámečku (`cviceni/animace.html`), 🥅 brankářka bez vlastní linky nedostane linku hráček (statistika i zpětně), filtr banky Vhodné pro.

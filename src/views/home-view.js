@@ -30,6 +30,7 @@ import {liveWatchView, watchable} from "./live-watch.js";
 import {bindMoneyWait, econData} from "./payments.js";
 import {fitMottos, mottoLine} from "./motto-view.js";
 import {render} from "./shell.js";
+import {unsList} from "./unsettled-view.js";
 
 // ===== Konstanty a stav =====
 // Styly jen pro tuto obrazovku (main.css se nemění); karty událostí mají styly #evw z event-core.js
@@ -119,13 +120,13 @@ function payHtml(p) {
     : `<b style="color:var(--no)">⛔ Po splatnosti ${kc(p.over)}</b>${p.debt > p.over ? `<div class="mu">Celkem nezaplaceno ${kc(p.debt)}</div>` : ""}<div class="mu">${p.blocked ? "Přihlášení „Jdu“ je zablokované, dokud nezaplatíš (nebo ti pokladník neudělí výjimku)." : "Máš výjimku od pokladníka – přihlášení není blokované."}</div>`;
   return `<div class="cd hmc" data-hmk${p.state === "over" ? ' style="border-color:var(--no);border-width:2px"' : ""}><h2>💳 Moje platby</h2>${t}<div class="mu" style="margin-top:6px">Klepni pro Moje platby a 📱 QR platbu →</div></div>`;
 }
-// Souhrn pokladny týmu (jen správce pokladny): nezaplaceno, po splatnosti, žádosti ✋, varování cashflow
-function teamHtml(t, f) {
+// Souhrn pokladny týmu (jen správce pokladny): nezaplaceno, po splatnosti, žádosti ✋, 🧾 čeká na vyúčtování (jen když je co), varování cashflow
+function teamHtml(t, f, un) {
   const w = f ? `<button class="s hmb" data-hbud style="border-color:${f.neg ? "var(--no)" : "var(--wa)"}">⚠️ Cashflow ${esc(ymLabel(f.ym))}: odhad zůstatku ${kc(f.bal)} – ${f.neg ? "pod nulou" : "pod rezervou " + kc(f.res)} →</button>` : "";
   return `<div class="cd"><h2>💰 Pokladna týmu</h2>
 <div class="hmr" data-hpay><div>Nezaplaceno celkem</div><b>${kc(t.unpaid)}</b></div>
 <div class="hmr" data-hpay><div>Po splatnosti${t.debtors ? ` <span class="mu">(${t.debtors} ${t.debtors === 1 ? "dlužník" : t.debtors < 5 ? "dlužníci" : "dlužníků"})</span>` : ""}</div><b style="color:${t.over ? "var(--no)" : "var(--ok)"}">${kc(t.over)}</b></div>
-<div class="hmr" data-hpay><div>✋ Otevřené žádosti</div><b style="color:${t.reqs ? "var(--wa)" : "inherit"}">${t.reqs}</b></div>${w}</div>`;
+<div class="hmr" data-hpay><div>✋ Otevřené žádosti</div><b style="color:${t.reqs ? "var(--wa)" : "inherit"}">${t.reqs}</b></div>${un ? `<div class="hmr" data-hunq><div>🧾 Čeká na vyúčtování</div><b style="color:var(--wa)">${un}</b></div>` : ""}${w}</div>`;
 }
 
 // 📉 Pokladna ještě nenačtená: dlužníci z veřejného souhrnu (bez částek), otevřené žádosti a ⬇ Načíst pokladnu
@@ -152,6 +153,7 @@ function bind(a, L, M) {
   // ❔ Chybí odpověď: rozbalit / sbalit jména, 📲 Připomenout = text ke sdílení s odkazem na stabilní verzi aplikace
   a.querySelectorAll("[data-hms]").forEach(b => b.onclick = () => { if (!M) return; missOpen = missOpen === M.e.id ? null : M.e.id; missTxt = ""; render(); });
   a.querySelectorAll("[data-hrm]").forEach(b => b.onclick = () => { if (M) shareRemind(reminderText(M.e, M.miss.map(m => m.name), {when: whenPlain(M.e), dl: M.e.dl && !M.e.locked ? dlText(M.e.dl) : "", url: location.origin + STABLE_URL})); });
+  a.querySelectorAll("[data-hunq]").forEach(b => b.onclick = go(() => { S.tab = "fo"; S.tm = "pay"; S.mid = null; S.evid = null; S.scul = true; }));
   a.querySelectorAll("[data-hbud]").forEach(b => b.onclick = go(() => { S.tab = "fo"; S.tm = "bud"; S.mid = null; S.evid = null; }));
   // Manager / trenér / asistent: otevře kartu běžícího zápasu a v ní živý zápis (stejně jako ▶ Pokračovat v živém zápisu)
   // Ostatní členové: 👁 náhled běžícího zápasu jen ke čtení
@@ -174,7 +176,7 @@ export function homeView(a) {
   const card = e => { const x = byId.get(e.id); return x ? cardHtml(x, AT, P) : ""; };
   const cards = week.map(card).join(""), nextCard = nm ? nextHtml(nm, byId.get(nm.id)) : "";
   const ids = [HK.pid(), HK.tid()].filter(Boolean), mp = ids.length ? myPay(S.ch, ids, now) : null;
-  const team = !HK.can("money") ? "" : HK.money.ok() ? teamHtml(teamPay(S.ch, S.rq, now), flowOf()) : teamLiteHtml(teamPayLite(S.dt, S.rq, now));
+  const team = !HK.can("money") ? "" : HK.money.ok() ? teamHtml(teamPay(S.ch, S.rq, now), flowOf(), unsList().length) : teamLiteHtml(teamPayLite(S.dt, S.rq, now));
   // ❔ Chybí odpověď jen pro sport (manager, trenér, asistent) – nejbližší událost s otevřeným přihlašováním
   const ne = HK.can("sport") ? nearestOpen(week) : null, M = ne ? {e: ne, miss: missingAnswers(S.pl, S.at, ne.id)} : null;
   a.innerHTML = EV_CSS + CSS + `<div id="evw"><div id="hmw">${payHtml(mp)}${joinBanner()}${attReqBanner()}${attReqNotice(S.evp)}${S.evErr ? `<div class="cd mu">⚠️ Události se nenačetly (${esc(S.evErr)}).</div>` : ""}${liveHtml(L)}${M ? missHtml(M.e, M.miss) : ""}${nextCard}${weekHtml(cards, S.evp ? unanswered(week) : 0)}${absCardHtml()}${team}${cmsgCard()}</div></div>${sheetHtml()}${absModal()}${attReqModal()}`;

@@ -10,7 +10,7 @@ import {S} from "../core/state.js";
 import {esc, fd, td} from "../core/utils.js";
 import {HK} from "../data/storage.js";
 import {attEvents, attSummary, pastEvents, seasonOf} from "../domain/attendance.js";
-import {GRP, accIban, accName, accOf, cashCfg, chargeMsg, contribEvent, contribYm, costTotal, fmtDue, fxPct, kc, ledger, overdue, personVs, r2, restOf, twoAcc, ymNow} from "../domain/cash.js";
+import {GRP, accIban, accName, accOf, cashCfg, chargeMsg, contribEvent, contribYm, fmtDue, fxPct, kc, ledger, overdue, personVs, r2, restOf, twoAcc, ymNow} from "../domain/cash.js";
 import {tariffRows} from "../domain/economy.js";
 import {bindBulk, bulkHtml} from "./bank-pair.js";
 import {bindExc, excHtml} from "./block-exc-view.js";
@@ -20,6 +20,7 @@ import {openPay, openPayAll, toggleExc} from "./payments.js";
 import {bindReq, reqBanner, reqModal} from "./request-list.js";
 import {render} from "./shell.js";
 import {tariffDetailHtml} from "./tariff-detail-view.js";
+import {bindUns, unsCardHtml} from "./unsettled-view.js";
 
 // ===== Stav (jen pro tuto obrazovku) =====
 let vw = "pl";      // pl = podle hráček, ev = podle událostí, hb = ☑ hromadně (výpis z banky), tf = ⚖️ tarify, ex = 🔓 výjimky z blokace
@@ -87,11 +88,8 @@ export function financeHtml(evs, AT) {
   const grid = `<div class="grid3"><div class="stat"><b style="color:${L.owed ? "var(--no)" : "var(--ok)"}">${kc(L.owed)}</b>dluh celkem</div><div class="stat"><b>${kc(L.got)}</b>vybráno</div><div class="stat"><b>${L.debtors}</b>dlužnic</div></div>`;
   const tabs = `<div class="chips"><button class="chip ${vw === "pl" ? "on" : ""}" data-fv="pl">Podle hráček</button><button class="chip ${vw === "ev" ? "on" : ""}" data-fv="ev">Podle událostí</button><button class="chip ${vw === "hb" ? "on" : ""}" data-fv="hb">☑ Hromadně</button><button class="chip ${vw === "tf" ? "on" : ""}" data-fv="tf">⚖️ Tarify</button><button class="chip ${vw === "ex" ? "on" : ""}" data-fv="ex">🔓 Výjimky</button></div>`;
 
-  // Uplynulé události s náklady, které ještě nemají uzavřené vyúčtování
-  const unset = past.filter(e => costTotal(e.cx || {}) > 0 && !e.raw.ss && !(e.cx || {}).settle).sort(desc);
-  const unsetH = unset.length
-    ? `<div class="cd"><h2>⚠️ Neuzavřená vyúčtování (${unset.length})</h2><div class="mu" style="margin-bottom:6px">Mají náklady, ale vyúčtování zatím není uzavřeno. Otevři událost a uzavři ho.</div>${unset.map(e => `<div class="it" data-fe="${e.id}"><div><b>${icon(e)} ${esc(e.title)}</b><div class="mu">${fd(e.date)} · náklady ${kc(costTotal(e.cx || {}))}</div></div><span class="tag sh">neuzavřeno</span></div>`).join("")}</div>`
-    : "";
+  // 🧾 Proběhlé nevyúčtované události (views/unsettled-view.js)
+  const unsetH = unsCardHtml();
 
   let body;
   if (vw === "tf") body = tariffHtml();
@@ -126,6 +124,7 @@ export function financeHtml(evs, AT) {
 // ===== Eventy =====
 export function bindFinance(a) {
   bindReq(a);   // pruh a okno žádostí o změnu placení
+  bindUns(a);   // 🧾 Čeká na vyúčtování: otevření události u pokladny, posun na seznam po návratu
   if (vw === "hb") bindBulk(a);   // ☑ Hromadně a výpis z banky
   if (vw === "ex") bindExc(a);    // 🔓 hromadné výjimky z blokace
   // ⚖️ Tarify: rozbalení detailu hráčky
