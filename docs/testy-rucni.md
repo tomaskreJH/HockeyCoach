@@ -580,3 +580,11 @@ Předpoklad: aspoň jeden budoucí trénink má plán s cvičeními (popis, obr�
 2. Detail cvičení → 🎬 Přehrát pohyb: hráčka jede po dráze, ⏸ / 🐢 fungují.
 3. Vložit cvičení do plánu, jako hráčka 📚 Cvičení → 🎬 Přehrát pohyb.
 4. 📈 Trénink u brankářky: blok Společně bez linky 🥅 = 🧤 Brankářky, ne bruslení / střelba.
+
+## 66. v22.69 – 🧾 Čeká na vyúčtování
+1. Team → 💰 Platby: nahoře karta „🧾 Čeká na vyúčtování (N)“ s proběhlými událostmi od nejstarší (datum, šablona, náklady, počet přihlášených); zrušená, uzavřená ani budoucí událost tam není.
+2. Klepnout na řádek: otevře se událost rovnou u karty 💰 Pokladna (stránka je posunutá dolů, ne na začátku).
+3. 💰 Uzavřít vyúčtování: pod pokladnou se ukáže „➡ Další nevyúčtovaná (zbývá N)“ a „← Zpět na seznam“. ➡ otevře další událost u pokladny; po poslední je hláška „Žádná další“.
+4. ← Zpět na seznam (nebo ← Team): vrátí na kartu 🧾 v Platbách, ne na začátek stránky; uzavřená událost ze seznamu zmizela, počet klesl.
+5. 🏠 Domů → karta 💰 Pokladna týmu: řádek „🧾 Čeká na vyúčtování: N“; klepnutí otevře seznam v Platbách. Když N = 0, řádek není.
+6. Tréninky 2. 12., 9. 12. a 16. 12. 2026 (bez uloženého vyúčtování) jsou v seznamu, náklady podle šablony.

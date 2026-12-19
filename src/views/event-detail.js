@@ -26,6 +26,7 @@ import {bindPay, payHtml} from "./payments.js";
 import {matchStatsHtml, renderReport} from "./report.js";
 import {render} from "./shell.js";
 import {planEditor} from "./trplan-edit.js";
+import {bindUnsNav, scrollUns, unsNavHtml} from "./unsettled-view.js";
 import {bindPlanCard, planCardHtml, planEditing} from "./trplan-view.js";
 
 // ===== Stav =====
@@ -146,11 +147,12 @@ ${stats}${mt ? "" : serLine(ev)}${icsOneBtn}</div></details>
 <details class="cd evx" id="evatt" ${attOpen === ev.id ? "open" : ""}><summary><b>👥 Docházka</b> <span class="mu">✅ ${c.yes} · ❓ ${c.maybe} · ❌ ${c.no}${nn ? " · 🚫 " + nn : ""}</span></summary><div style="margin-top:8px">${lk && !cn ? `<div class="mu" style="margin-bottom:6px">${staff() ? "Termín vypršel – jako trenér můžeš odpovědi stále měnit." + (st0 <= now ? " 🚫 = přihlášená hráčka nedorazila bez omluvy (klepni znovu pro zrušení)." : "") : "Přihlašování je uzavřeno." + (reqMid && st0 > now ? " O změnu můžeš požádat níže." : "")}</div>` : ""}${ownP && !g ? '<div class="mu" style="margin-bottom:6px">Měnit můžeš jen svůj řádek.</div>' : ""}${rows || '<div class="msg">Žádné hráčky.</div>'}${trRows}${ownP || g ? "" : logBtn(ev)}</div></details>
 ${cn ? "" : attReqBox(ev, reqMid)}
 ${payHtml(ev)}
+${unsNavHtml(ev)}
 ${edits}
 ${cancelHtml(ev, mt)}</div>` + sheetHtml() + attReqModal() + (ownP || g ? "" : logModal(ev));
   // Eventy detailu
   // Zpět: do Teamu (otevřeno z přehledu plateb), jinak do seznamu událostí
-  a.querySelector("#evb").onclick = () => { S.evid = null; S.evx = null; S.lse = null; S.tpv = null; S.tpe = null; if (S.evBack) { S.tab = S.evBack; S.evBack = null; } render(); window.scrollTo(0, 0); };
+  a.querySelector("#evb").onclick = () => { S.evid = null; S.evx = null; S.lse = null; S.tpv = null; S.tpe = null; if (S.evBack) { S.tab = S.evBack; S.evBack = null; } S.scul = !!S.unq && S.tab === "fo"; S.unq = null; S.scew = null; render(); window.scrollTo(0, 0); scrollUns(); };
   // Docházka sbalená: rozbalení se pamatuje pro otevřenou událost (klepnutí na odpověď ji nezavře)
   const att = a.querySelector("#evatt");
   if (att) att.ontoggle = () => {
@@ -165,6 +167,7 @@ ${cancelHtml(ev, mt)}</div>` + sheetHtml() + attReqModal() + (ownP || g ? "" : l
   bindIcsOne(a, ev);                                                  // 📅 Do kalendáře (.ics)
   bindSheet(a);
   bindPay(a, ev);
+  bindUnsNav(a);                                                         // 🧾 ➡ Další nevyúčtovaná, posun na pokladnu
   bindAttReqAdmin(a);
   bindAttReqBox(a, ev, reqMid);
   if (tpOn) bindPlanCard(a, tpCtx);

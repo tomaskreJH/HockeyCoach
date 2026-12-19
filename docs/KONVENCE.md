@@ -125,6 +125,7 @@ Směr importů: `config` → `core` → `domain` → `views` → `main`. Podrobn
 | `editor.js`, `shift-editor.js` | opravy zápisu, střídání |
 | `team.js`, `modal.js` | Team (soupiska, realizační tým, formace), modální okna |
 | `mine.js`, `qr-image.js` | ⚠️ Moje platby a QR |
+| `unsettled-view.js` | 🧾 Čeká na vyúčtování: karta v Platbách, ➡ Další nevyúčtovaná, počet na Domů (výběr `domain/unsettled.js`) |
 | `finance.js`, `payments.js`, `cashbook.js`, `money.js`, `cash-settings.js`, `request-list.js` | ⚠️ správa pokladny: platby, pokladna u události, pohyby, měsíce, nastavení, žádosti o placení |
 | `bank-pair.js` | ⚠️ Platby → ☑ Hromadně: více úhrad najednou, 🏦 výpis z banky |
 | `pay-history.js` | ⚠️ 🕘 historie placení hráčky (zpětná změna způsobu placení, dopad) |

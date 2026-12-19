@@ -21,7 +21,7 @@ const iso = d => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDa
 // Okamžik začátku události v ms (bez času = začátek dne)
 const startMs = e => new Date(e.date + "T" + (/^\d{1,2}:\d{2}$/.test(e.time || "") ? e.time.padStart(5, "0") : "00:00")).getTime();
 // Konec akce v ms (v22.63.2): zadaný konec; konec před začátkem = přes půlnoc; konec = začátek nebo bez konce začátek + obvyklá délka (trénink 60, zápas 90 min)
-const endMs = e => {
+export const endMs = e => {
   const s = startMs(e), dflt = s + (e.type === "match" ? 90 : 60) * 60000;
   if (!/^\d{1,2}:\d{2}$/.test(e.end || "")) return dflt;
   const t = new Date(e.date + "T" + e.end.padStart(5, "0")).getTime();
