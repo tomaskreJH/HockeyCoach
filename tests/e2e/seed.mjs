@@ -7,12 +7,13 @@ import {teamData} from "../smoke/smoke-data.mjs";
 if (!/^(127\.0\.0\.1|localhost):\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST || "") || process.env.GOOGLE_APPLICATION_CREDENTIALS) {
   console.error("Spouštěj jen přes npm run e2e (místní emulátor, bez servisního klíče)"); process.exit(1);
 }
-const require = createRequire(import.meta.url);
-let admin;
-try { admin = require("../../functions/node_modules/firebase-admin"); }
+// firebase-admin z functions/node_modules (modulární zápis, od verze 14 jediný)
+const require = createRequire(new URL("../../functions/package.json", import.meta.url));
+let app, afs;
+try { app = require("firebase-admin/app"); afs = require("firebase-admin/firestore"); }
 catch { console.error("CHYBA prostředí: chybí functions/node_modules – spusť jednou: cd functions && npm ci"); process.exit(2); }
-admin.initializeApp({projectId: "demo-hockeycoach"});
-const db = admin.firestore();
+app.initializeApp({projectId: "demo-hockeycoach"});
+const db = afs.getFirestore();
 
 // Testovací účty (e-mail = id dokumentu members)
 export const E2E = {

@@ -588,3 +588,7 @@ Předpoklad: aspoň jeden budoucí trénink má plán s cvičeními (popis, obr�
 4. ← Zpět na seznam (nebo ← Team): vrátí na kartu 🧾 v Platbách, ne na začátek stránky; uzavřená událost ze seznamu zmizela, počet klesl.
 5. 🏠 Domů → karta 💰 Pokladna týmu: řádek „🧾 Čeká na vyúčtování: N“; klepnutí otevře seznam v Platbách. Když N = 0, řádek není.
 6. Tréninky 2. 12., 9. 12. a 16. 12. 2026 (bez uloženého vyúčtování) jsou v seznamu, náklady podle šablony.
+
+## 67. v22.70 – 🔒 knihovny Cloud Functions
+1. Po vydání do `main` a nasazení funkcí (`firebase deploy --only functions`): změnit čas jedné testovací události a ověřit, že přijde oznámení.
+2. Ve Firebase konzoli → Functions: všech 6 funkcí běží bez chyb v logu.

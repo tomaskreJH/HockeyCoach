@@ -1,5 +1,8 @@
 # STATUS – HockeyCoach
 
+## Co se udělalo (20. 12. 2026)
+- v22.70 (beta): bezpečnostní oprava – Cloud Functions na firebase-admin 14.7 a firebase-functions 7.4 (kód funkcí beze změny, npm audit functions 0). Funkce NENASAZENY: nasadit po vydání do main. Podrobnosti v soukromé složce bezpečnosti. Upraven i `tests/e2e/seed.mjs` (modulární firebase-admin). Ověřeno: test 721/721, smoke 8 rolí, e2e vše, kontrolor bez vážného nálezu.
+
 ## Co se udělalo (16. 12. 2026)
 - Data: všechny textové linky plánů (drill "") propojeny s bankou, aby se počítaly do statistik. Nová cvičení: Rozbruslení samostatně, Útok zpoza branky, Hra, Bago; ostatní na existující (Skills, brankářky butterfly / lapačka, 2 na 2). Popis 2 na 1 (obě cvičení) doplněn o čtení obránkyně. Záloha: `AI_TOM/hockeycoach/zaloha-pred-propojenim-banky-2026-12-16.json`. Kontrola: žádná linka mimo banku.
 - Nápad: aplikace by měla textové cvičení při uložení plánu sama založit v bance (do Zásobníku).
@@ -31,7 +34,7 @@
 - Upravené: `src/domain/home-summary.js`, `src/views/trlive-view.js`, `src/views/trplan-view.js`, `src/core/app-version.js`, `sw.js`, `package.json`, `package-lock.json`, `tests/home-summary.test.js`, `tests/notif.test.js`, `tests/e2e/seed.mjs`, `tests/e2e/run.mjs`, `CHANGELOG.md`, `README.md`, `docs/STAV.md`, `STATUS.md`
 
 ## Další krok
-0. Nasadit funkce s novým zámkem (`firebase deploy --only functions`, postup `~/ai-pravidla/nastaveni/firebase/`) a pak přejít na firebase-admin 14 / firebase-functions 7 jako samostatnou verzi s plným testem.
+0. Po vydání v22.70 do main nasadit funkce (`firebase deploy --only functions`, postup `~/ai-pravidla/nastaveni/firebase/`) a ověřit jedno oznámení.
 1. Tomáš ověří na betě: trénink, který začal před chvílí, je na Domů nahoře; u tréninku z jiného dne je ⏱ neukončen.
 2. Oprava historických dat (trplan/tract) NEZAPSÁNA. Návrh a inventář: `AI_TOM/hockeycoach/oprava-treninku-inventar-2026-12-13.md`. Čeká na Tomášovo „ano“ v chatu (zápis do produkční databáze).
 3. PR #26 (beta → main, v22.63) obsahuje i v22.63.1 a v22.63.2; schválení je na Tomášovi.
