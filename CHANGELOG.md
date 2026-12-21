@@ -2,6 +2,18 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.70 (20. 12. 2026) – 🔒 Bezpečnostní oprava: nové hlavní verze knihoven Cloud Functions
+> **Nasazení – kanál 🧪 BETA:** commit „v22.70“ do větve **`beta`**. Aplikace, pravidla a data beze změny; kód Cloud Functions beze změny, změněny jen závislosti funkcí (`functions/package.json`, `functions/package-lock.json`). ⚠️ Funkce nasadit ručně (`firebase deploy --only functions`) až po vydání. Cache `hokej-beta-v184`. 🔒 Vyžadovat verzi: ne.
+
+**Pro trenéra**
+- Beze změny ovládání; bezpečnostní oprava.
+
+**Technické**
+- Cloud Functions: firebase-admin 13 → 14.7, firebase-functions 6 → 7.4 (vyžaduje Node 22, ten už používáme).
+- `tests/e2e/seed.mjs`: firebase-admin přes modulární zápis (`firebase-admin/app`, `firebase-admin/firestore`), starý souhrnný zápis verze 14 už nemá.
+
+**Ověřeno:** `npm test` 721 / 721, `npm run smoke` všechny role bez chyb, `npm run e2e` všechny kontroly prošly, ve functions `npm ci --dry-run`, `npm audit` bez nálezu a načtení modulu funkcí (6 funkcí).
+
 ## v22.69 (19. 12. 2026) – 🧾 Čeká na vyúčtování
 > **Nasazení – kanál 🧪 BETA:** commit „v22.69“ do větve **`beta`**. Pravidla, funkce a data beze změny, čtení databáze beze změny (jen už načtené události, docházka, evcash a nastavení). Cache `hokej-beta-v183`. 🔒 Vyžadovat verzi: ne. ⚠️ SAHÁ NA PLATBY (jen zobrazení a navigace, výpočty plateb a zápisy beze změny).
 
