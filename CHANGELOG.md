@@ -2,6 +2,17 @@
 
 Nejnovější nahoře, od v21.0. Starší záznamy: `docs/archiv/CHANGELOG-do-v20.md`. Postup vydání: `docs/KONVENCE.md`, kap. 4.
 
+## v22.71 (27. 12. 2026) – 🔒 Bezpečnostní oprava: testovací knihovny
+> **Nasazení – kanál 🧪 BETA:** commit „v22.71“ do větve **`beta`**. Aplikace, Cloud Functions, pravidla a data beze změny; změněny jen knihovny pro testy (`package.json`, `package-lock.json`). Funkce není třeba nasazovat. Cache `hokej-beta-v185`. 🔒 Vyžadovat verzi: ne.
+
+**Pro trenéra**
+- Beze změny ovládání; bezpečnostní oprava.
+
+**Technické**
+- jsdom 26 → 31.3 (jen kouřový test, do webu se nenahrává; vyžaduje Node 22.22.2+ v řadě 22, 24.15+ v řadě 24, nebo 26+).
+
+**Ověřeno:** `npm test` 721 / 721, `npm run smoke` všechny role bez chyb, `npm run e2e` všechny kontroly prošly, `npm audit` bez nálezu.
+
 ## v22.70 (20. 12. 2026) – 🔒 Bezpečnostní oprava: nové hlavní verze knihoven Cloud Functions
 > **Nasazení – kanál 🧪 BETA:** commit „v22.70“ do větve **`beta`**. Aplikace, pravidla a data beze změny; kód Cloud Functions beze změny, změněny jen závislosti funkcí (`functions/package.json`, `functions/package-lock.json`). ⚠️ Funkce nasadit ručně (`firebase deploy --only functions`) až po vydání. Cache `hokej-beta-v184`. 🔒 Vyžadovat verzi: ne.
 

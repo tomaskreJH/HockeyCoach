@@ -221,7 +221,7 @@ Klíč linky = `blok_linka`, u cvičení řady `blok_linka-cvičení` (`msKey`, 
 - Pravidla se testují kontrolou textu (bez emulátoru). Skutečné ověření rolí = `docs/testy-rucni.md` + 👁 Náhled role.
 
 ### Kouřový test (`npm run smoke`)
-- Jednou `npm install` (jen jsdom jako devDependency; `npm test` ho nepotřebuje, `node_modules/` se nenahrává).
+- Jednou `npm install` (Node 22.22.2+ v řadě 22, 24.15+ v řadě 24, nebo 26+; jen jsdom jako devDependency; `npm test` ho nepotřebuje, `node_modules/` se nenahrává).
 - `tests/smoke/smoke-run.mjs` spustí každou roli v samostatném procesu (`smoke-role.mjs`): aplikace v jsdom (`smoke-env.mjs`, čas zmrazený na 26. 10. 2026 17:10) se zástupcem Firebase s daty (`smoke-fb.mjs` – where, getDocs, getDoc; `smoke-data.mjs` – tým, trénink e1 s plánem, řadou cvičení a běžícím živým tréninkem). Role: manager, trener-cash, trener, asistent, asistent-hracka, hracka, host, pokladnik. Scénáře: start, všechny záložky, ⚙️ a jeho sekce, rychlé tlačítko u události, detail tréninku, úprava plánu (⭐ Jen moje linky), ⏱ živý trénink. Chyba v konzoli nebo výjimka = selhání.
 - `npm run smoke -- --save adresář` uloží HTML obrazovek; `node tests/smoke/smoke-compare.mjs před po` je porovná (úklid = shoda kromě záměrně změněných textů). Jen některé role: `npm run smoke -- trener hracka`.
 - Nová obrazovka nebo tok = doplnit krok do `smoke-role.mjs` a data do `smoke-data.mjs`.
